@@ -1,0 +1,18 @@
+# Changelog
+
+## 1.0.0 — 28 December 2026
+
+First public version. **No part has been printed with it yet**, and the connections were only tried on simulated printers.
+
+- **Slicer:** engine written for this project (variable width walls, 16 infill patterns, tree and normal supports, bridges, adaptive layers, arcs, seam and support brushes, modifier volumes); STL, 3MF, OBJ and STEP; preview by line type, speed, flow and layer time; undo; settings for the series, a plate or an object.
+- **Series:** plates chained in one G-code with a transition that takes the parts off the bed, quantities, cycles, numbers in relief, pauses for a check, parts to print again, planning, production sheet, cost per piece, ejection assistant and warnings. It continues [Series-3D-printing-sequencer](https://github.com/Celeautech-Lab/Series-3D-printing-sequencer), whose functions are all here. A `.celeau` file reopens the whole series as it was.
+- **Simple mode:** the use of each part decides its settings, with the reason of each one.
+- **Printers:** described by you or read in a file made for them; local connections to Klipper, Bambu Lab, Prusa, Creality, Elegoo, FlashForge, Duet and OctoPrint; `.gcode.3mf` for Bambu Connect or a card; nozzles up to 25 mm, other filament diameters, pellet heads, deltas.
+- **Several filaments** in one part, for AMS-like changers, tool changers, or by hand.
+- **Tuning:** 13 test benches and a free grid of two settings, “Set up my printer” in the right order, 15 generic materials and your own.
+- **Plugins:** 34 come with it, off until you turn them on: engineer mode (test bars, material sheets, plans of experiments), non-planar surfaces, print queue, spools… Others can be installed, or written with a small public interface (version 1, experimental).
+- **Print by talking to an AI**, off by default: Claude, ChatGPT, Gemini and other MCP clients, or an order to paste for those that have no connection.
+- **Help tab:** the whole documentation inside the program, offline, in English and French, with a search. A “?” or Ctrl + click opens the right page from any menu, setting or plugin, and each page says what was really tested.
+- **Everyday use:** English or French, light or dark, installer for Windows, all the profiles in one file, command line.
+
+What each experimental function does and its limits: [docs/en/features.md](docs/en/features.md).

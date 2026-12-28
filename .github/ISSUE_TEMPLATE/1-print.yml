@@ -1,0 +1,47 @@
+name: I printed with it / J'ai imprimé avec
+description: Good or bad, on a real printer. This is what the project needs most. / Réussi ou raté, sur une vraie imprimante.
+title: "Print: "
+labels: ["print report"]
+body:
+  - type: markdown
+    attributes:
+      value: "English or French. Remove what is private before you attach a file: an address, a key, a part that you do not want to share. / En français ou en anglais. Retirez ce qui est privé avant de joindre un fichier."
+  - type: input
+    id: machine
+    attributes:
+      label: Printer, firmware, nozzle / Imprimante, firmware, buse
+      placeholder: "Ender-3 V2, Marlin 2.1, 0.4 mm"
+    validations:
+      required: true
+  - type: input
+    id: material
+    attributes:
+      label: Material and temperatures / Matière et températures
+      placeholder: "PLA, 210 / 60 °C"
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Version (bottom left of the window) and system / Version et système
+      placeholder: "1.0.0, Windows 11"
+    validations:
+      required: true
+  - type: dropdown
+    id: result
+    attributes:
+      label: Result / Résultat
+      options:
+        - Printed well / Bien imprimé
+        - Printed, with defects / Imprimé, avec des défauts
+        - Failed / Raté
+        - Dangerous move of the machine / Mouvement dangereux de la machine
+    validations:
+      required: true
+  - type: textarea
+    id: story
+    attributes:
+      label: What happened / Ce qui s'est passé
+      description: Pictures help. If another slicer prints the same part better, say which one and how. / Les photos aident.
+    validations:
+      required: true

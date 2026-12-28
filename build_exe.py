@@ -1,0 +1,194 @@
+#!/usr/bin/env python3
+"""Build the application with PyInstaller on Windows, Linux, or macOS.
+
+Run from the repository root after installing the dependencies::
+
+    python -m pip install -r requirements.txt -r requirements-build.txt
+    python build_exe.py
+
+The C++ engine is compiled first (CMake and a C++17 compiler are needed).
+Every platform gets a folder build (PyInstaller "onedir"), not a single
+self-extracting file: the Qt libraries stay separate files that a user can
+replace with a modified build, as the LGPL expects (see
+assets/licenses/THIRD_PARTY_NOTICES.txt). The folder is then archived:
+
+* Windows: dist/CeleauSlicer-Windows-x64.zip
+  (CeleauSlicer/CeleauSlicer.exe + _internal/); the CI then makes the
+  installer from the same folder (installer/celeauslicer.iss)
+* Linux:   dist/CeleauSlicer-Linux-x64.tar.gz
+  (CeleauSlicer/CeleauSlicer + _internal/)
+* macOS:   dist/CeleauSlicer-macOS-AppleSilicon.zip
+  (CeleauSlicer.app, archived with ditto to keep its symbolic links)
+
+The license, the third-party notices and their full texts are inside every
+build (shown in Settings > About) and, on Windows and Linux, also copied next
+to the executable. Build on the target OS: this is not a cross-compiler.
+"""
+from __future__ import annotations
+
+import argparse
+import importlib.util
+import os
+import pkgutil
+import re
+import shutil
+import subprocess
+import sys
+import tarfile
+import zipfile
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent
+SRC = ROOT / "src"
+ENTRY_POINT = SRC / "main.py"
+SETTINGS = SRC / "settings.json"
+ASSETS = ROOT / "assets"
+LICENSES = ASSETS / "licenses"
+LICENSE = ROOT / "LICENSE"
+APP_ICON = ASSETS / "icon" / "app_icon.png"
+DIST = ROOT / "dist"
+BUILD = ROOT / "build"
+APP_NAME = "CeleauSlicer"
+BUNDLE_ID = "com.celeautech.celeauslicer"
+
+
+def default_asset() -> str:
+    if sys.platform == "win32":
+        return "CeleauSlicer-Windows-x64.zip"
+    if sys.platform == "darwin":
+        return "CeleauSlicer-macOS-AppleSilicon.zip"
+    return "CeleauSlicer-Linux-x64.tar.gz"
+
+
+def parse_args() -> argparse.Namespace:
+    parser = argparse.ArgumentParser(description=__doc__,
+                                     formatter_class=argparse.RawDescriptionHelpFormatter)
+    parser.add_argument("--asset", default=default_asset(),
+                        help="Archive name (defaults to the current platform's).")
+    return parser.parse_args()
+
+
+def extras_modules() -> list[str]:
+    return [f"extras.{p.stem}" for p in sorted((SRC / "extras").glob("*.py")) if p.stem != "__init__"]
+
+
+def standard_modules() -> list[str]:
+    """The whole standard library, for the plugins: PyInstaller only takes what the application imports itself."""
+    out, leave = [], {"tkinter", "turtle", "turtledemo", "idlelib", "test", "lib2to3", "ensurepip", "venv", "antigravity", "this", "pydoc_data", "distutils", "msilib"}
+    for name in sorted(sys.stdlib_module_names - leave):
+        spec = None if name.startswith("_") else importlib.util.find_spec(name)
+        if spec is None:
+            continue
+        out.append(name)
+        for place in spec.submodule_search_locations or []:
+            out += [m.name for m in pkgutil.walk_packages([place], f"{name}.", onerror=lambda _n: None) if not re.search(r"\.(tests?|__main__|idle_test)(\.|$)", m.name)]
+    return out
+
+
+def _check_content(executable: Path, folder: Path) -> None:
+    """What is imported without being named is easily forgotten: the archive is opened to look for it."""
+    from PyInstaller.archive.readers import CArchiveReader
+    archive = CArchiveReader(str(executable))
+    inside = archive.open_embedded_archive(next(k for k in archive.toc if k.startswith("PYZ"))).toc
+    missing = [m for m in (*extras_modules(), "celeau_plugin", "xml.etree.ElementTree", "statistics", "http.server") if m not in inside]
+    qt = {m for p in SRC.rglob("*.py") for m in re.findall(r"from PySide6\.(Qt\w+) import", p.read_text(encoding="utf-8"))}
+    files = {p.name.split(".")[0] for p in folder.rglob("Qt*")}
+    missing += [f"PySide6.{m}" for m in sorted(qt) if m not in files]
+    if missing:
+        raise RuntimeError(f"missing from the build: {', '.join(missing)}")
+    print(f"{len(extras_modules())} modules of src/extras and {len(qt)} of Qt found in the build")
+
+
+def _copy_notices(folder: Path) -> None:
+    """LICENSE and third-party notices next to the executable."""
+    shutil.copy2(LICENSE, folder / "LICENSE.txt")
+    target = folder / "licenses"
+    target.mkdir(exist_ok=True)
+    for path in LICENSES.glob("*.txt"):
+        shutil.copy2(path, target / path.name)
+
+
+def _zip_folder(folder: Path, archive: Path) -> None:
+    with zipfile.ZipFile(archive, "w", zipfile.ZIP_DEFLATED) as zf:
+        for path in sorted(folder.rglob("*")):
+            zf.write(path, path.relative_to(folder.parent))
+
+
+def build(asset: str) -> Path:
+    for required in (ENTRY_POINT, SETTINGS, APP_ICON, LICENSE, LICENSES / "THIRD_PARTY_NOTICES.txt"):
+        if not required.is_file():
+            raise FileNotFoundError(f"Missing file: {required}")
+
+    subprocess.run([sys.executable, str(ROOT / "build_engine.py")], check=True)
+    names = {"win32": "celeau_engine.dll", "darwin": "libceleau_engine.dylib"}
+    engine = next((ROOT / "engine" / "build").rglob(names.get(sys.platform, "libceleau_engine.so")), None)
+    if engine is None:
+        raise FileNotFoundError("the engine was not built")
+    is_macos = sys.platform == "darwin"
+    is_windows = sys.platform == "win32"
+    sep = os.pathsep  # ';' on Windows, ':' elsewhere.
+
+    command = [
+        sys.executable, "-m", "PyInstaller",
+        "--noconfirm", "--clean", "--windowed", "--onedir",
+        "--name", APP_NAME,
+        "--paths", str(SRC),
+        "--add-data", f"{SETTINGS}{sep}.",
+        "--add-data", f"{ASSETS}{sep}assets",
+        *(a for name in ("docs/en", "docs/fr", "media") for a in ("--add-data", f"{ROOT / name}{sep}{name}")),      # the Help page
+        "--add-data", f"{LICENSE}{sep}.",
+        "--add-binary", f"{engine}{sep}.",
+        "--hidden-import", "OCP.STEPControl",
+        "--hidden-import", "OpenGL.platform.egl",
+        *(a for name in (*extras_modules(), *standard_modules()) for a in ("--hidden-import", name)),       # found by their place, never named
+        "--exclude-module", "tkinter",
+    ]
+    if is_windows or is_macos:
+        command += ["--icon", str(APP_ICON)]  # Converted by Pillow.
+    if is_macos:
+        command += ["--osx-bundle-identifier", BUNDLE_ID]
+    command.append(str(ENTRY_POINT))
+    subprocess.run(command, cwd=ROOT, check=True)
+
+    archive = DIST / asset
+    if is_macos:
+        app_bundle = DIST / f"{APP_NAME}.app"
+        if not app_bundle.is_dir():
+            raise FileNotFoundError(f"PyInstaller did not create {app_bundle}")
+        # No file is added after PyInstaller: that would break the bundle's
+        # signature. The license texts are inside it (--add-data above).
+        subprocess.run(["ditto", "-c", "-k", "--sequesterRsrc", "--keepParent",
+                        str(app_bundle), str(archive)], check=True)
+        return archive
+
+    folder = DIST / APP_NAME
+    executable = folder / (f"{APP_NAME}.exe" if is_windows else APP_NAME)
+    if not executable.is_file():
+        raise FileNotFoundError(f"PyInstaller did not create {executable}")
+    _check_content(executable, folder)
+    _copy_notices(folder)
+    if is_windows:
+        from PIL import Image
+        Image.open(APP_ICON).save(DIST / "setup.ico", sizes=[(s, s) for s in (16, 32, 48, 256)])
+    if asset.endswith(".zip"):
+        _zip_folder(folder, archive)
+    else:
+        with tarfile.open(archive, "w:gz") as tar:
+            tar.add(folder, arcname=folder.name)
+    return archive
+
+
+def main() -> int:
+    args = parse_args()
+    shutil.rmtree(BUILD, ignore_errors=True)
+    shutil.rmtree(DIST, ignore_errors=True)
+    try:
+        output = build(args.asset)
+        print(f"Created {output.relative_to(ROOT)}")
+        return 0
+    finally:
+        shutil.rmtree(BUILD, ignore_errors=True)  # Intermediate files only.
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

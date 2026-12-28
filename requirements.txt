@@ -1,0 +1,7 @@
+# Interface: Qt for Python, essential modules only.
+PySide6-Essentials==6.12.1
+# Geometry arrays and 3D views.
+numpy==2.5.5
+PyOpenGL==4.0.0
+# STEP import (OpenCASCADE). Optional: everything else works without it.
+cadquery-ocp-novtk==8.0.1.1.0

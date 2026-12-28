@@ -1,0 +1,30 @@
+name: Something is wrong / Quelque chose ne va pas
+description: A bug in the application, the G-code or the documentation. / Un bug dans le logiciel, le G-code ou la documentation.
+labels: ["bug"]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What happens, and what you expected / Ce qui se passe, et ce que vous attendiez
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: How to see it again / Comment le reproduire
+      description: "The smallest `.celeau` file that shows it is the best help. It holds your models: only attach one that you can share. / Le plus petit fichier `.celeau` qui le montre. Il contient vos modèles."
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Version (bottom left of the window) and system / Version et système
+      placeholder: "1.0.0, Windows 11"
+    validations:
+      required: true
+  - type: checkboxes
+    id: plugins
+    attributes:
+      label: Plugins
+      options:
+        - label: It also happens with `--no-plugins`, or I have none from other people / Aussi avec `--no-plugins`, ou je n'en ai aucun installé

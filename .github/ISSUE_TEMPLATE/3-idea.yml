@@ -1,0 +1,11 @@
+name: An idea / Une idée
+description: Something missing, for the application or for those who write plugins. / Ce qui manque, dans le logiciel ou pour écrire un plugin.
+labels: ["idea"]
+body:
+  - type: textarea
+    id: need
+    attributes:
+      label: What you want to do / Ce que vous voulez faire
+      description: The need, more than the button. If another slicer does it, say which one. / Le besoin, plus que le bouton.
+    validations:
+      required: true
