@@ -7,6 +7,7 @@ from PySide6.QtGui import QPixmap
 from PySide6.QtWidgets import QApplication, QButtonGroup, QHBoxLayout, QLabel, QPushButton, QVBoxLayout
 
 import app_info
+import assistant
 import resources
 import settings
 from slicer import profiles
@@ -104,8 +105,9 @@ class WelcomeDialog(Dialog):
 
 
 def wanted() -> bool:
-    """Never answered, and no printer: this computer has not been used yet."""
-    return not settings.load_options()["welcomed"] and not profiles.names(PRINTER)
+    """Never answered, and no printer: this computer has not been used yet. Not when an AI is allowed: it may have opened
+    the application itself, and nobody would be there to answer."""
+    return not settings.load_options()["welcomed"] and not profiles.names(PRINTER) and not assistant.load().on
 
 
 def ask() -> str:

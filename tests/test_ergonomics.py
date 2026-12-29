@@ -330,6 +330,11 @@ if WindowCase is not None:
             self.assertFalse(welcome.wanted())                  # there is a printer
             with mock.patch.object(welcome.profiles, "names", return_value=[]):
                 self.assertTrue(welcome.wanted())
+                import assistant
+                assistant.save(assistant.Config(on=True))        # an AI may have opened the application: nobody to answer
+                self.assertFalse(welcome.wanted())
+                assistant.save(assistant.Config(on=False))
+                self.assertTrue(welcome.wanted())
                 settings.save_options(welcomed=True)
                 self.assertFalse(welcome.wanted())
 
