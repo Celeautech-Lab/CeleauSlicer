@@ -57,6 +57,10 @@ def _self_test() -> int:
     for index in range(window.stack.count()):
         window.show_page(index)
         app.processEvents()
+    from PySide6.QtNetwork import QSslSocket
+    if not QSslSocket.supportsSsl():         # to look for a new version
+        print("no secure connection in the package")
+        return 1
     QTimer.singleShot(200, app.quit)
     app.exec()
     print(f"{app_info.NAME} {app_info.VERSION}: self-test OK, STEP import {'available' if mesh_io.step_available() else 'missing'}, {len(extras.ALL)} features, {sum(map(extras.is_plugin, extras.ALL))} of them plugins")

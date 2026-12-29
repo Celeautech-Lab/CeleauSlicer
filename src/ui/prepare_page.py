@@ -222,10 +222,6 @@ class PreparePage(QWidget):
         add = Button("Add models", "plus", "filled")
         add.clicked.connect(self.add_models)
         e.addWidget(add, 0, Qt.AlignmentFlag.AlignCenter)
-        self.no_gl = label("The 3D view needs OpenGL 3.3, which this computer does not provide. "
-                           "Import, settings and slicing still work.", "Muted", wrap=True)
-        self.no_gl.setParent(self.view)
-        self.no_gl.hide()
 
         self.plates = PlatesBar(ws)
         self.plates.rename.connect(self.rename_plate)
@@ -796,8 +792,6 @@ class PreparePage(QWidget):
         self.best_btn.move(self.view.width() - self.best_btn.width() - 12, self.view.height() - self.best_btn.height() - 12)
         self.empty.adjustSize()
         self.empty.move((self.view.width() - self.empty.width()) // 2, (self.view.height() - self.empty.height()) // 2)
-        self.no_gl.setVisible(self.view.failed or (self.view.isVisible() and not self.view.isValid()))
-        self.no_gl.setGeometry(80, 60, max(100, self.view.width() - 100), 60)
 
     # ------------------------------------------------------------ actions
     def add_models(self) -> None:

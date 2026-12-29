@@ -12,13 +12,12 @@ self-extracting file: the Qt libraries stay separate files that a user can
 replace with a modified build, as the LGPL expects (see
 assets/licenses/THIRD_PARTY_NOTICES.txt). The folder is then archived:
 
-* Windows: dist/CeleauSlicer-Windows-x64.zip
-  (CeleauSlicer/CeleauSlicer.exe + _internal/); the CI then makes the
-  installer from the same folder (installer/celeauslicer.iss)
+* Windows: dist/CeleauSlicer/ (CeleauSlicer.exe + _internal/), not archived:
+  the CI makes the installer from it (installer/celeauslicer.iss)
 * Linux:   dist/CeleauSlicer-Linux-x64.tar.gz
   (CeleauSlicer/CeleauSlicer + _internal/)
-* macOS:   dist/CeleauSlicer-macOS-AppleSilicon.zip
-  (CeleauSlicer.app, archived with ditto to keep its symbolic links)
+* macOS:   dist/CeleauSlicer-macOS-AppleSilicon.dmg
+  (CeleauSlicer.app, to drag to the Applications folder beside it)
 
 The license, the third-party notices and their full texts are inside every
 build (shown in Settings > About) and, on Windows and Linux, also copied next
@@ -30,12 +29,13 @@ import argparse
 import importlib.util
 import os
 import pkgutil
+import plistlib
 import re
 import shutil
 import subprocess
 import sys
 import tarfile
-import zipfile
+import time
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent
@@ -51,13 +51,14 @@ DIST = ROOT / "dist"
 BUILD = ROOT / "build"
 APP_NAME = "CeleauSlicer"
 BUNDLE_ID = "com.celeautech.celeauslicer"
+OLDEST_MACOS = "15.0"            # the oldest one of the CI, where the package is tried; the libraries ask for 14.4
 
 
 def default_asset() -> str:
     if sys.platform == "win32":
-        return "CeleauSlicer-Windows-x64.zip"
+        return ""                                # a folder, for the installer
     if sys.platform == "darwin":
-        return "CeleauSlicer-macOS-AppleSilicon.zip"
+        return "CeleauSlicer-macOS-AppleSilicon.dmg"
     return "CeleauSlicer-Linux-x64.tar.gz"
 
 
@@ -109,10 +110,39 @@ def _copy_notices(folder: Path) -> None:
         shutil.copy2(path, target / path.name)
 
 
-def _zip_folder(folder: Path, archive: Path) -> None:
-    with zipfile.ZipFile(archive, "w", zipfile.ZIP_DEFLATED) as zf:
-        for path in sorted(folder.rglob("*")):
-            zf.write(path, path.relative_to(folder.parent))
+def _finish_app(app: Path) -> None:
+    """What macOS wants to know: version, the files that it opens, why it talks to the local network. Then signed again, without an identity."""
+    sys.path.insert(0, str(SRC))
+    import app_info
+    place = app / "Contents" / "Info.plist"
+    info = plistlib.loads(place.read_bytes())
+    info |= {
+        "CFBundleShortVersionString": app_info.VERSION, "CFBundleVersion": app_info.VERSION, "NSHumanReadableCopyright": app_info.COPYRIGHT,
+        "LSMinimumSystemVersion": OLDEST_MACOS, "LSApplicationCategoryType": "public.app-category.graphics-design",
+        "CFBundleDevelopmentRegion": "en", "CFBundleLocalizations": ["en", "fr"],
+        "NSLocalNetworkUsageDescription": "To send your prints to your own 3D printers and follow them.",
+        "UTExportedTypeDeclarations": [{"UTTypeIdentifier": f"{BUNDLE_ID}.series", "UTTypeDescription": "CeleauSlicer series", "UTTypeConformsTo": ["public.data"],
+                                        "UTTypeTagSpecification": {"public.filename-extension": ["celeau"]}}],
+        "CFBundleDocumentTypes": [
+            {"CFBundleTypeName": "CeleauSlicer series", "CFBundleTypeRole": "Editor", "LSHandlerRank": "Owner", "LSItemContentTypes": [f"{BUNDLE_ID}.series"]},
+            {"CFBundleTypeName": "3D model", "CFBundleTypeRole": "Viewer", "LSHandlerRank": "Alternate", "CFBundleTypeExtensions": ["stl", "3mf", "obj", "step", "stp"]}],
+    }
+    place.write_bytes(plistlib.dumps(info))
+    subprocess.run(["codesign", "--force", "--deep", "--sign", "-", str(app)], check=True)
+
+
+def _disk_image(app: Path, archive: Path) -> None:
+    """The usual window of a Mac: the application, and the Applications folder to drag it to."""
+    folder = BUILD / "image"
+    folder.mkdir(parents=True)
+    subprocess.run(["ditto", str(app), str(folder / app.name)], check=True)       # keeps its symbolic links
+    (folder / "Applications").symlink_to("/Applications")
+    for left in (3, 2, 1, 0):                    # "Resource busy" when the disk is being indexed
+        if subprocess.run(["hdiutil", "create", "-volname", APP_NAME, "-srcfolder", str(folder), "-ov", "-format", "UDZO", str(archive)]).returncode == 0:
+            return
+        if left:
+            time.sleep(10)
+    raise RuntimeError("the disk image was not made")
 
 
 def build(asset: str) -> Path:
@@ -140,6 +170,7 @@ def build(asset: str) -> Path:
         "--add-data", f"{LICENSE}{sep}.",
         "--add-binary", f"{engine}{sep}.",
         "--hidden-import", "OCP.STEPControl",
+        "--copy-metadata", "cadquery-ocp-novtk",         # the licenses of all that it carries
         "--hidden-import", "OpenGL.platform.egl",
         *(a for name in (*extras_modules(), *standard_modules()) for a in ("--hidden-import", name)),       # found by their place, never named
         "--exclude-module", "tkinter",
@@ -156,10 +187,8 @@ def build(asset: str) -> Path:
         app_bundle = DIST / f"{APP_NAME}.app"
         if not app_bundle.is_dir():
             raise FileNotFoundError(f"PyInstaller did not create {app_bundle}")
-        # No file is added after PyInstaller: that would break the bundle's
-        # signature. The license texts are inside it (--add-data above).
-        subprocess.run(["ditto", "-c", "-k", "--sequesterRsrc", "--keepParent",
-                        str(app_bundle), str(archive)], check=True)
+        _finish_app(app_bundle)                  # the license texts are inside it (--add-data above)
+        _disk_image(app_bundle, archive)
         return archive
 
     folder = DIST / APP_NAME
@@ -170,11 +199,9 @@ def build(asset: str) -> Path:
     _copy_notices(folder)
     if is_windows:
         shutil.copyfile(WINDOWS_ICON, DIST / "setup.ico")
-    if asset.endswith(".zip"):
-        _zip_folder(folder, archive)
-    else:
-        with tarfile.open(archive, "w:gz") as tar:
-            tar.add(folder, arcname=folder.name)
+        return folder
+    with tarfile.open(archive, "w:gz") as tar:
+        tar.add(folder, arcname=folder.name)
     return archive
 
 

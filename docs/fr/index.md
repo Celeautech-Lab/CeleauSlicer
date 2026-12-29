@@ -9,7 +9,7 @@ Tout sur CeleauSlicer : des guides, une page par fonction, et tous les réglages
 | Page | Ce que c'est |
 | --- | --- |
 | [Ce qu'il sait faire](features.md) | La liste complète. Ce qui est expérimental, ou dans un plugin, a sa propre page. |
-| [Installer, mettre à jour, supprimer](install.md) | Windows et Linux. Ni compte, ni droits d'administrateur, rien n'est envoyé. |
+| [Installer, mettre à jour, supprimer](install.md) | Windows, macOS et Linux. Ni compte, ni droits d'administrateur. |
 | [Première impression](first-print.md) | D'une fenêtre vide à une pièce sur le plateau, en six étapes. |
 | [La fenêtre](window.md) | Ses pages, la souris, le clavier, et comment obtenir de l'aide partout. |
 | [Mode simple](simple-mode.md) | Dites à quoi sert chaque pièce : le logiciel règle le reste, et dit pourquoi. |

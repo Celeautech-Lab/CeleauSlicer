@@ -1,9 +1,9 @@
-<!-- words: installation mise à jour désinstaller éditeur inconnu -->
+<!-- words: installation mac macos apple dmg nouvelle version mise à jour désinstaller éditeur inconnu -->
 [Documentation](index.md) › Démarrer
 
 # Installer, mettre à jour, supprimer
 
-Windows et Linux. Ni compte, ni droits d'administrateur, rien n'est envoyé.
+Windows, macOS et Linux. Ni compte, ni droits d'administrateur.
 
 > **Testé sur Windows.** Essayé à la main sur Windows 11, et par des tests automatiques sur Windows et Linux.
 
@@ -13,7 +13,15 @@ Windows et Linux. Ni compte, ni droits d'administrateur, rien n'est envoyé.
 2. Windows prévient d'un éditeur inconnu : l'installateur n'est pas encore signé. **Informations complémentaires**, puis **Exécuter quand même**. GitHub affiche le SHA-256 de chaque fichier : comparez-le au vôtre en cas de doute (`Get-FileHash FICHIER` dans PowerShell).
 3. L'application est dans le menu Démarrer, et les fichiers `.celeau` s'ouvrent par un double-clic.
 
-Le `.zip` est la même application sans installation : décompressez-le où vous voulez.
+## macOS
+
+macOS 15 ou plus récent, sur un Mac à puce Apple (M1 ou plus récente). **Essayé seulement par des tests automatiques, sur les Mac de GitHub** (macOS 15 et 26) : personne ne l'a encore utilisé à la main. La vue 3D n'a été vue que sur macOS 15 : leurs Mac sous macOS 26 n'ont pas de carte graphique.
+
+1. Téléchargez `CeleauSlicer-macOS-AppleSilicon.dmg`, ouvrez-le, et glissez CeleauSlicer dans **Applications**.
+2. Ouvrez-le. macOS refuse la première fois : Apple n'a pas contrôlé cette application, ce qui demande un compte de développeur payant. Fermez le message, puis **Réglages Système** → **Confidentialité et sécurité** → **Ouvrir quand même**, tout en bas.
+3. À la première connexion à une imprimante, macOS demande si CeleauSlicer peut chercher des appareils sur votre réseau local : autorisez-le.
+
+Les raccourcis écrits `Ctrl` dans cette documentation utilisent `Cmd`.
 
 ## Linux
 
@@ -21,13 +29,15 @@ Décompressez `CeleauSlicer-Linux-x64.tar.gz` et lancez `CeleauSlicer`. La vue 3
 
 ## Mettre à jour
 
-Lancez le nouvel installateur par-dessus l'ancien, CeleauSlicer fermé. Réglages et profils restent.
+À sa deuxième ouverture, CeleauSlicer demande s'il peut surveiller les nouvelles versions. Si vous dites oui, il demande à GitHub, une fois par jour au plus, le numéro de la dernière, et affiche une ligne en haut de la fenêtre quand il y en a une plus récente. Il n'installe rien tout seul. Rien n'est envoyé sur vous ni sur vos pièces ; GitHub voit l'adresse Internet de votre ordinateur, comme n'importe quel site. Pour changer d'avis, ou regarder tout de suite : **Réglages** → **À propos**.
+
+Lancez ensuite le nouvel installateur par-dessus l'ancien, CeleauSlicer fermé ; sur un Mac, glissez le nouveau dans Applications et remplacez. Réglages et profils restent.
 
 Si Windows dit que le programme tourne alors que sa fenêtre est fermée, une application d'IA le garde ouvert : voir [Imprimer en discutant avec une IA](assistant.md).
 
 ## Supprimer
 
-Paramètres de Windows → Applications → CeleauSlicer. Vos réglages et profils restent dans votre dossier de configuration : **Réglages** → **Stockage** montre où, pour le supprimer à la main.
+Paramètres de Windows → Applications → CeleauSlicer ; sur un Mac, glissez-le d'Applications vers la Corbeille. Vos réglages et profils restent dans votre dossier de configuration : **Réglages** → **Stockage** montre où, pour le supprimer à la main.
 
 ## Langue
 

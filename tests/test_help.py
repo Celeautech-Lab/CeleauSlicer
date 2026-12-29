@@ -13,6 +13,7 @@ extras.DEFAULT = True
 
 import manual  # noqa: E402
 from manual import markdown, places  # noqa: E402
+from ui import i18n  # noqa: E402
 
 
 class Pages(unittest.TestCase):
@@ -130,7 +131,7 @@ if WindowCase is not None:
             tip = help_marks.tip()
             self.assertTrue(tip.isVisible())
             self.assertIn("Arrange", tip.text.text())
-            self.assertIn("Ctrl", tip.hint.text())
+            self.assertIn(i18n.keys("Ctrl"), tip.hint.text())
             QApplication.sendEvent(tool, QEvent(QEvent.Type.Leave))
             self.assertFalse(tip.isVisible())
 

@@ -6,9 +6,9 @@
 
 Un slicer pour imprimantes 3D FDM, pensé pour **l'impression en série** : on prépare des plateaux, on les tranche, et on les enchaîne en un seul G-code qui retire chaque pièce avant la suivante. C'est aussi un slicer complet pour une seule pièce.
 
-Ni cloud, ni compte. Les seules connexions sont celles que vous ouvrez vers vos imprimantes, sur votre réseau local. Windows et Linux. Le logiciel démarre en anglais : le français se choisit dans Settings → Appearance → Language.
+Ni cloud, ni compte. Les seules connexions sont celles que vous ouvrez vers vos imprimantes, sur votre réseau local ; et, si vous dites oui, un coup d'œil par jour au numéro de la dernière version. Windows, macOS et Linux. Le logiciel démarre en anglais : le français se choisit dans Settings → Appearance → Language.
 
-> **État : 1.1.0. Aucune pièce n'a encore été imprimée avec.** Le G-code est vérifié par le calcul (volume, géométrie, vitesses, chocs avec ce qui est déjà imprimé), pas sur une machine. Commencez par une pièce simple, à côté de l'arrêt d'urgence. [Racontez-nous comment ça s'est passé](https://github.com/Celeautech-Lab/CeleauSlicer/issues/new/choose) : c'est ce dont le projet a le plus besoin.
+> **État : 1.2.0. Aucune pièce n'a encore été imprimée avec.** Le G-code est vérifié par le calcul (volume, géométrie, vitesses, chocs avec ce qui est déjà imprimé), pas sur une machine. Commencez par une pièce simple, à côté de l'arrêt d'urgence. [Racontez-nous comment ça s'est passé](https://github.com/Celeautech-Lab/CeleauSlicer/issues/new/choose) : c'est ce dont le projet a le plus besoin.
 
 ![La page Préparer](media/prepare.png)
 
@@ -25,7 +25,8 @@ Ni cloud, ni compte. Les seules connexions sont celles que vous ouvrez vers vos 
 
 Les fichiers sont sur la page [Releases](https://github.com/Celeautech-Lab/CeleauSlicer/releases), où GitHub affiche le SHA-256 de chacun.
 
-- **Windows :** lancez `CeleauSlicer-Windows-x64-setup.exe`. Il s'installe pour vous seul, sans droits d'administrateur. Pour mettre à jour, lancez le nouveau : réglages et profils restent. Il n'est pas encore signé : Windows prévient d'un éditeur inconnu. Le `.zip` est la même application sans installation.
+- **Windows :** lancez `CeleauSlicer-Windows-x64-setup.exe`. Il s'installe pour vous seul, sans droits d'administrateur. Pour mettre à jour, lancez le nouveau : réglages et profils restent. Il n'est pas encore signé : Windows prévient d'un éditeur inconnu.
+- **macOS** 15 ou plus récent, puce Apple : ouvrez `CeleauSlicer-macOS-AppleSilicon.dmg` et glissez CeleauSlicer dans Applications. Apple ne l'a pas contrôlé, macOS refuse donc la première ouverture : [comment l'autoriser](docs/fr/install.md#macos). Essayé seulement par des tests automatiques, [dites-nous](https://github.com/Celeautech-Lab/CeleauSlicer/issues/new/choose).
 - **Linux :** décompressez `CeleauSlicer-Linux-x64.tar.gz` et lancez `CeleauSlicer`.
 
 ## Première impression

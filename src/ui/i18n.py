@@ -9,6 +9,7 @@ that show a text, once, before the first window. A widget with the property
 from __future__ import annotations
 
 import re
+import sys
 import unicodedata
 from functools import lru_cache
 
@@ -17,6 +18,7 @@ from PySide6.QtCore import QLocale
 
 LANGUAGES = (("en", "English"), ("fr", "Français"), ("system", "System"))
 language = "en"
+MAC = sys.platform == "darwin"
 _exact: dict[str, str] = {}
 _templates: list[tuple] = []
 
@@ -71,6 +73,11 @@ def fill(template: str, *values: str) -> str:
     return re.sub(r"\{(\d)\}", lambda x: values[int(x[1])], tr(template))
 
 
+def keys(text: str) -> str:
+    """The shortcuts as they are on this computer: Qt already takes the Cmd key of a Mac for Ctrl."""
+    return re.sub(r"\bCtrl\b", "Cmd", text) if MAC else text
+
+
 def plain(text: str) -> str:
     """Without accents nor capitals, to search."""
     return "".join(c for c in unicodedata.normalize("NFD", text.lower()) if not unicodedata.combining(c))
@@ -102,13 +109,13 @@ def _wrap(cls, name: str) -> None:
         return
 
     def method(self, *args, **kwargs):
-        if language == "fr" and (name == "__init__" or not self.property("raw")):
+        if (language == "fr" or MAC) and (name == "__init__" or not self.property("raw")):
             done, out = False, []
             for a in args:
                 if type(a) is str and not (done and cls is W.QComboBox):    # the second text of an entry is its value
-                    a, done = tr(a), True
+                    a, done = keys(tr(a)), True
                 elif type(a) is list:
-                    a = [tr(x) if type(x) is str else x for x in a]
+                    a = [keys(tr(x)) if type(x) is str else x for x in a]
                 out.append(a)
             args = out
         return original(self, *args, **kwargs)

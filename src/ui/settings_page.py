@@ -13,6 +13,7 @@ import app_info
 import costs
 import settings
 import tagging
+import updates
 from ui import dialogs, i18n, theme
 from ui.help_marks import open_help
 from ui.planning_page import number_field, parse_number
@@ -216,7 +217,7 @@ class SettingsPage(QWidget):
         # ---- Storage
         storage = Card("Storage",
                        "Presets, theme, options, costs, machine limits and the address of the printer are stored in "
-                       "your user configuration folder. Nothing is sent to the Internet.", "storage")
+                       "your user configuration folder. None of it is sent to the Internet.", "storage")
         path = label(str(settings.settings_path()), "Mono", wrap=True, selectable=True)
         path.setFont(theme.mono_font(12))
         storage.body.addWidget(path)
@@ -246,6 +247,17 @@ class SettingsPage(QWidget):
             btn = Button(text, icon, "outlined")
             btn.clicked.connect(lambda _=False, s=slot: s())
             links.addWidget(btn)
+        self.look = SwitchRow("Look for new versions", "Once a day at most, asks GitHub for the number of the latest version. Nothing is sent about you or your parts, and nothing is installed: "
+                              "you are told, and you download it when you want.", bool(updates.allowed()))
+        self.look.switch.toggled.connect(self._save_look)
+        about.body.addWidget(self.look)
+        line = QHBoxLayout()
+        line.setSpacing(10)
+        self.look_btn = Button("Look now", "restore", "outlined")
+        self.look_said = label("", "Muted", wrap=True)
+        line.addWidget(self.look_btn)
+        line.addWidget(self.look_said, 1)
+        about.body.addLayout(line)
         self.licenses_btn = Button("Licenses and third-party notices", "info", "outlined")
         self.licenses_btn.clicked.connect(self.show_licenses)
         links.addWidget(self.licenses_btn)
@@ -258,6 +270,27 @@ class SettingsPage(QWidget):
         scroll.setWidgetResizable(True)
         scroll.setWidget(inner)
         root.addWidget(scroll, 1)
+
+    # ---------------------------------------------------------------- new versions
+    def watch(self, looker: updates.Updates) -> None:
+        def look() -> None:
+            self.look_btn.setEnabled(False)
+            self.look_said.setText("Looking…")
+            looker.look(asked=True)
+
+        def said(text: str) -> None:
+            self.look_btn.setEnabled(True)
+            self.look_said.setText(text)
+        self.look_btn.clicked.connect(lambda _=False: look())
+        looker.latest.connect(lambda: said("You have the latest version."))
+        looker.failed.connect(said)
+        looker.found.connect(lambda v: said(f"{app_info.NAME} {v} is available."))
+
+    def _save_look(self, on: bool) -> None:
+        try:
+            updates.allow(on)
+        except OSError as exc:
+            dialogs.error(self.window(), "Settings not saved", str(exc))
 
     # ---------------------------------------------------------------- saving
 

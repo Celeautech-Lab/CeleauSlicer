@@ -6,9 +6,9 @@
 
 A slicer for FDM 3D printers, made for **printing in series**: prepare plates, slice them, and chain them into one continuous G-code that takes each part off the bed before the next one. It is also a complete slicer for a single part.
 
-No cloud and no account. The only connections are the ones that you open to your own printers, on your local network. Windows and Linux, in English or French.
+No cloud and no account. The only connections are the ones that you open to your own printers, on your local network; and, if you say yes, a look once a day at the number of the latest version. Windows, macOS and Linux, in English or French.
 
-> **Status: 1.1.0. No part has been printed with it yet.** The G-code is checked by calculation (volume, geometry, speeds, collisions with what is printed), not on a machine. Print a simple part first, and stay beside the emergency stop. [Tell us how it went](https://github.com/Celeautech-Lab/CeleauSlicer/issues/new/choose): it is what this project needs most.
+> **Status: 1.2.0. No part has been printed with it yet.** The G-code is checked by calculation (volume, geometry, speeds, collisions with what is printed), not on a machine. Print a simple part first, and stay beside the emergency stop. [Tell us how it went](https://github.com/Celeautech-Lab/CeleauSlicer/issues/new/choose): it is what this project needs most.
 
 ![The Prepare page](media/prepare.png)
 
@@ -29,7 +29,8 @@ No cloud and no account. The only connections are the ones that you open to your
 
 Files are on the [Releases](https://github.com/Celeautech-Lab/CeleauSlicer/releases) page, where GitHub shows the SHA-256 of each one.
 
-- **Windows:** run `CeleauSlicer-Windows-x64-setup.exe`. It installs for you alone, without administrator rights. To update, run the newer one: your settings and profiles stay. It is not signed yet, so Windows warns about an unknown publisher. The `.zip` is the same application without installation.
+- **Windows:** run `CeleauSlicer-Windows-x64-setup.exe`. It installs for you alone, without administrator rights. To update, run the newer one: your settings and profiles stay. It is not signed yet, so Windows warns about an unknown publisher.
+- **macOS** 15 or later, Apple Silicon: open `CeleauSlicer-macOS-AppleSilicon.dmg` and drag CeleauSlicer to Applications. Apple has not checked it, so macOS refuses the first opening: [how to allow it](docs/en/install.md#macos). Only tried by automatic tests, [tell us](https://github.com/Celeautech-Lab/CeleauSlicer/issues/new/choose).
 - **Linux:** extract `CeleauSlicer-Linux-x64.tar.gz` and run `CeleauSlicer`.
 
 ## First print

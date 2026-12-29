@@ -1,9 +1,9 @@
-<!-- words: setup exe zip update remove uninstall unknown publisher smartscreen -->
+<!-- words: setup exe dmg mac macos apple gatekeeper new version update remove uninstall unknown publisher smartscreen -->
 [Documentation](index.md) › Get started
 
 # Install, update, remove
 
-Windows and Linux. No account, no administrator rights, nothing sent.
+Windows, macOS and Linux. No account, no administrator rights.
 
 > **Tested on Windows.** Tried by hand on Windows 11, and by automatic tests on Windows and Linux.
 
@@ -13,7 +13,15 @@ Windows and Linux. No account, no administrator rights, nothing sent.
 2. Windows warns about an unknown publisher: the installer is not signed yet. **More info**, then **Run anyway**. GitHub shows the SHA-256 of each file: compare it with yours if you have a doubt (`Get-FileHash FILE` in PowerShell).
 3. The application is in the Start menu, and `.celeau` files open with a double-click.
 
-The `.zip` is the same application without installation: extract it where you want.
+## macOS
+
+macOS 15 or later, on a Mac with an Apple chip (M1 or later). **Only tried by automatic tests, on the Macs of GitHub** (macOS 15 and 26): nobody has used it by hand yet. The 3D view was only seen on macOS 15: their Macs with macOS 26 have no graphics card.
+
+1. Download `CeleauSlicer-macOS-AppleSilicon.dmg`, open it, and drag CeleauSlicer to **Applications**.
+2. Open it. macOS refuses the first time: Apple has not checked this application, which needs a paid developer account. Close the message, then **System Settings** → **Privacy & Security** → **Open Anyway**, at the bottom.
+3. At the first connection to a printer, macOS asks whether CeleauSlicer may look for devices on your local network: allow it.
+
+The shortcuts written `Ctrl` in this documentation use `Cmd`.
 
 ## Linux
 
@@ -21,13 +29,15 @@ Extract `CeleauSlicer-Linux-x64.tar.gz` and run `CeleauSlicer`. The 3D view need
 
 ## Update
 
-Run the newer installer over the old one, with CeleauSlicer closed. Your settings and your profiles stay.
+At its second opening, CeleauSlicer asks whether it may look for new versions. If you say yes, it asks GitHub once a day at most for the number of the latest one, and shows a line at the top of the window when there is a newer one. It installs nothing by itself. Nothing is sent about you or your parts; GitHub sees the Internet address of your computer, as any site does. To change your mind, or to look now: **Settings** → **About**.
+
+Then run the newer installer over the old one, with CeleauSlicer closed; on a Mac, drag the new one to Applications and replace. Your settings and your profiles stay.
 
 If Windows says that the program is running although its window is closed, an AI application is holding it: see [Print by talking to an AI](assistant.md).
 
 ## Remove
 
-Windows Settings → Applications → CeleauSlicer. Your settings and profiles are left in your configuration folder: **Settings** → **Storage** shows where, to delete it by hand.
+Windows Settings → Applications → CeleauSlicer; on a Mac, drag it from Applications to the Trash. Your settings and profiles are left in your configuration folder: **Settings** → **Storage** shows where, to delete it by hand.
 
 ## Language
 

@@ -1,4 +1,4 @@
-<!-- words: settings page appearance language dark light costs storage level -->
+<!-- words: about new version update settings page appearance language dark light costs storage level -->
 [Documentation](index.md) › Good to know
 
 # The Settings page
@@ -19,5 +19,6 @@ Appearance, costs, series, level of detail, AI, files.
 | **Output file** | the traceability header at the top of every G-code: version, date, options, names and SHA-256 of the files. Never a folder path |
 | **G-code from other slicers** | the two lines to add in them. See [its guide](other-gcode.md) |
 | **Storage** | where your settings are kept, on this computer only |
+| **About** | version, license, and whether to [look for new versions](install.md) |
 
 The functions and the plugins add their own cards: print times, spools, scripts…

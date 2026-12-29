@@ -60,11 +60,12 @@ CeleauSlicer makes use of Open CASCADE Technology, a trademark of OPEN CASCADE.
 
 - Open CASCADE Technology 8.0.1: GNU Lesser General Public License, version 2.1
   only, with the Open CASCADE Exception 1.0. Full text in LGPL-2.1.txt.
-- Python bindings cadquery-ocp-novtk and cadquery-ocp-proxy 8.0.1.1.0:
+- Python bindings cadquery-ocp-novtk and cadquery-ocp-proxy 8.0.1.2.0:
   Apache License 2.0, full text in Apache-2.0.txt.
 - The binding wheels also carry the libraries Open CASCADE was built with
   (for example FreeType, FreeImage and its image codecs, OpenEXR, fontconfig,
-  libgomp; the list depends on the platform). Each keeps its own license.
+  libgomp; the list depends on the platform). Each keeps its own license: their
+  texts are in the build, in cadquery_ocp_novtk-8.0.1.2.0.dist-info/licenses.
 
 These libraries are separate files (libTK*, TK*.dll) in the _internal folder of
 the release builds: you may replace them with your own modified builds. Source:

@@ -6,7 +6,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
-PAGES = [p for p in ROOT.rglob("*.md") if not {".git", "third_party", ".venv", "venv", "node_modules"} & set(p.parts)]
+PAGES = [p for p in ROOT.rglob("*.md") if not {".git", "third_party", ".venv", "venv", "node_modules", "dist", "build"} & set(p.parts)]
 
 
 def anchors(text: str) -> set[str]:

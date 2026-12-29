@@ -11,7 +11,11 @@ how to reproduce it, **without your real files or paths**: use made-up values.
 
 ## What the application does
 
-* No telemetry and no account. The only network code is in `src/printers/`: it
+* No telemetry and no account. **If you say yes when it asks (or in Settings → About)**, `src/updates.py` asks
+  `github.com` once a day at most for the address of the latest version. The request holds the name of the
+  application, nothing about you, your version nor your parts; GitHub sees your Internet address. The answer is
+  only read for a number, and nothing is downloaded nor installed.
+* The rest of the network code is in `src/printers/`: it
   contacts the printer addresses you typed, after you press Connect or Recognize.
   Public Internet addresses are refused. Most of these connections are not
   encrypted (HTTP, WebSocket): anyone on the same network can read them. Bambu Lab
@@ -62,6 +66,6 @@ how to reproduce it, **without your real files or paths**: use made-up values.
   output and test a transition without a part before a production series.
 * **The binaries are not signed** by Apple or Microsoft. GitHub shows the SHA-256 of
   each file on the Releases page: compare it with your download
-  (`Get-FileHash FILE` in PowerShell, `sha256sum FILE` on Linux).
+  (`Get-FileHash FILE` in PowerShell, `sha256sum FILE` on Linux, `shasum -a 256 FILE` on macOS).
 * Anyone who can write to your source folder or to `settings.json` can change
   what gets generated.

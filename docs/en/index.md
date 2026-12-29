@@ -9,7 +9,7 @@ Everything about CeleauSlicer: guides, one page for each function, and every set
 | Page | What it is |
 | --- | --- |
 | [What it can do](features.md) | The whole list. What is experimental, or in a plugin, has its own page. |
-| [Install, update, remove](install.md) | Windows and Linux. No account, no administrator rights, nothing sent. |
+| [Install, update, remove](install.md) | Windows, macOS and Linux. No account, no administrator rights. |
 | [First print](first-print.md) | From an empty window to a part on the bed, in six steps. |
 | [The window](window.md) | Its pages, the mouse, the keyboard, and how to get help from anywhere. |
 | [Simple mode](simple-mode.md) | Say what each part is for: the software sets the rest, and says why. |

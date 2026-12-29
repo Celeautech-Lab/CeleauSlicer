@@ -12,6 +12,29 @@ if _SRC not in sys.path:  # The interface modules use absolute imports.
 from plan import ExecutionPlan, PlanItem  # noqa: E402,F401  (public names kept from 1.x)
 
 
+def _application(argv):
+    """The QApplication. A Mac gives it the files to open while it runs, not on its command line: kept until the window is there."""
+    from PySide6.QtCore import QEvent, QTimer
+    from PySide6.QtWidgets import QApplication
+
+    class Application(QApplication):
+        window, waiting = None, ()
+
+        def event(self, event):                 # only what is sent to the application itself, not to its widgets
+            if event.type() != QEvent.Type.FileOpen or not event.file():
+                return super().event(event)
+            self.waiting = (*self.waiting, Path(event.file()))
+            QTimer.singleShot(200, self.give)    # several files come one by one
+            return True
+
+        def give(self, window=None) -> None:
+            self.window = window or self.window
+            if self.window is not None and self.waiting:
+                paths, self.waiting = list(self.waiting), ()
+                self.window.open_paths(paths)
+    return Application(argv)
+
+
 def create_app(argv: list[str] | None = None, welcome: bool = False):
     """Create the QApplication, install the theme and return (app, window). ``welcome``: on a computer never used, asks first."""
     from PySide6.QtCore import QCoreApplication
@@ -28,7 +51,7 @@ def create_app(argv: list[str] | None = None, welcome: bool = False):
     from ui.viewport import surface_format
 
     QSurfaceFormat.setDefaultFormat(surface_format())
-    app = QApplication.instance() or QApplication(argv if argv is not None else sys.argv)
+    app = QApplication.instance() or _application(argv if argv is not None else sys.argv)
     QCoreApplication.setApplicationName(app_info.NAME)
     QCoreApplication.setOrganizationName(app_info.ORGANIZATION)
     QCoreApplication.setApplicationVersion(app_info.VERSION)
@@ -44,7 +67,7 @@ def create_app(argv: list[str] | None = None, welcome: bool = False):
     answer = first.ask() if welcome and first.wanted() else ""
     from ui.main_window import MainWindow
     window = MainWindow()
-    window.guided = answer == first.FIRST
+    window.answered, window.guided = bool(answer), answer == first.FIRST
     return app, window
 
 
@@ -79,6 +102,8 @@ def run_gui(paths=None):
     import plugins
     plugins.begin()                             # before the features are read
     app, window = create_app(welcome=not paths)
+    room = app.primaryScreen().availableGeometry()           # a small laptop, or a large scale
+    window.resize(min(window.width(), room.width()), min(window.height(), room.height() - 32))         # 32: the title bar
     window.show()
     if not window.reopen():
         window.offer_recovery()
@@ -89,6 +114,8 @@ def run_gui(paths=None):
         window.need_printer()
     if paths:
         window.open_paths([p.resolve() for p in paths])
+    window.versions.start(ask=not window.answered)
+    app.give(window)
     app.exec()
     if window.restarting:
         # Once everything is closed. A packaged program is its own interpreter.

@@ -25,7 +25,8 @@ class Letters(WindowCase):
         for text in ("O", "Bé8&", "Marine"):
             c = lt.outlines(text, lt.Style(size=10))
             tri = lt._relief.solid(c, 2.0)
-            self.assertAlmostEqual(shapes.volume(tri), 2 * area(c), delta=0.02 * area(c), msg=text)
+            full = 2 * area(c)
+            self.assertTrue(0.96 * full < shapes.volume(tri) < 1.01 * full, f"{text}: {shapes.volume(tri)} for {full}")      # the outlines of a letter overlap in some fonts
         ring = [np.array([(0, 0), (10, 0), (10, 10), (0, 10)], float), np.array([(3, 3), (3, 7), (7, 7), (7, 3)], float)]
         self.assertAlmostEqual(shapes.volume(lt._relief.solid(ring, 3.0)), 3 * 84, places=3)
         two = [ring[0], ring[0] + 5]                    # overlapping outlines count once in the caps

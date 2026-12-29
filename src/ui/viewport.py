@@ -6,13 +6,14 @@ import ctypes
 import math
 
 import numpy as np
-from PySide6.QtCore import QPointF, Qt, Signal
+from PySide6.QtCore import QPointF, QTimer, Qt, Signal
 from PySide6.QtGui import QColor, QSurfaceFormat
 from PySide6.QtOpenGLWidgets import QOpenGLWidget
 
 from slicer.project import COLORS
 from ui import theme
 from ui.gizmo import SIZE, Gizmo
+from ui.widgets import label
 
 try:
     import OpenGL
@@ -104,6 +105,18 @@ class _GLBase(QOpenGLWidget):
         self._last = QPointF()
         self._fitted = None
         theme.manager().changed.connect(lambda *_: self.update())
+        self.no_gl = label("The 3D view needs OpenGL 3.3, which this computer does not provide. "
+                           "Import, settings and slicing still work.", "Muted", wrap=True)
+        self.no_gl.setParent(self)
+        self.no_gl.hide()
+
+    def showEvent(self, event) -> None:  # noqa: N802
+        super().showEvent(event)
+        QTimer.singleShot(1500, self, self._say_missing)         # the first drawing says whether it works
+
+    def _say_missing(self) -> None:
+        self.no_gl.setGeometry(80, 60, max(100, self.width() - 160), 60)
+        self.no_gl.setVisible(self.failed or (self.isVisible() and not self.isValid()))
 
     # ---------------------------------------------------------------- camera
     def set_bed(self, x: float, y: float, z: float, round_: bool = False) -> None:

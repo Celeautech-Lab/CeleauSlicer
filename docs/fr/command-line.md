@@ -42,4 +42,4 @@ python src/main.py
 
 ## Limites
 
-- macOS : l'application se construit, mais personne ne l'a encore ouverte.
+- macOS : construit et essayé par des tests automatiques seulement, pour les puces Apple. Personne ne l'a encore utilisé à la main. Pas de version pour les Mac à processeur Intel.

@@ -13,9 +13,9 @@ on:
   workflow_dispatch:
     inputs:
       macos:
-        description: 'Also build for macOS (Apple Silicon), never tried'
+        description: 'Also build for macOS (Apple Silicon). GitHub can take long to find a free Mac'
         type: boolean
-        default: false
+        default: true
 
 # Least privilege: read-only token everywhere; only the jobs that fill the draft
 # release get write access. No repository secrets are used by this workflow.
@@ -30,7 +30,7 @@ concurrency:
 env:
   PYTHON_VERSION: '3.12'
   # The version in progress: the one of src/app_info.py.
-  TAG: v1.1.0
+  TAG: v1.2.0
 
 jobs:
   checks:
@@ -86,7 +86,7 @@ jobs:
           state=$(gh release view "$TAG" --repo "$GITHUB_REPOSITORY" --json isDraft --jq .isDraft || echo none)
           if [ "$state" = false ]; then echo "::error::$TAG is already published: change the version first"; exit 1; fi
           if [ "$state" = none ]; then
-            gh release create "$TAG" --draft --title "CeleauSlicer $TAG" --notes-file .github/release-notes.md --repo "$GITHUB_REPOSITORY"
+            gh release create "$TAG" --draft --target "$GITHUB_SHA" --title "CeleauSlicer $TAG" --notes-file .github/release-notes.md --repo "$GITHUB_REPOSITORY"
           fi
 
   build:
@@ -99,12 +99,13 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        # Windows and Linux; macOS when it is asked for (ten times the minutes).
-        # Linux on the oldest supported runner: the binary needs at least its glibc.
+        # Linux and macOS on the oldest supported runner: the application needs at least its glibc, or its macOS.
         include: >-
           ${{ fromJSON(inputs.macos
-          && '[{"os":"windows-latest","label":"Windows (x64)","asset":"CeleauSlicer-Windows-x64.zip"},{"os":"ubuntu-24.04","label":"Linux (x64)","asset":"CeleauSlicer-Linux-x64.tar.gz"},{"os":"macos-latest","label":"macOS (Apple Silicon)","asset":"CeleauSlicer-macOS-AppleSilicon.zip"}]'
-          || '[{"os":"windows-latest","label":"Windows (x64)","asset":"CeleauSlicer-Windows-x64.zip"},{"os":"ubuntu-24.04","label":"Linux (x64)","asset":"CeleauSlicer-Linux-x64.tar.gz"}]') }}
+          && '[{"os":"windows-latest","label":"Windows (x64)","file":"CeleauSlicer-Windows-x64-setup.exe"},{"os":"ubuntu-24.04","label":"Linux (x64)","file":"CeleauSlicer-Linux-x64.tar.gz"},{"os":"macos-15","label":"macOS (Apple Silicon)","file":"CeleauSlicer-macOS-AppleSilicon.dmg"}]'
+          || '[{"os":"windows-latest","label":"Windows (x64)","file":"CeleauSlicer-Windows-x64-setup.exe"},{"os":"ubuntu-24.04","label":"Linux (x64)","file":"CeleauSlicer-Linux-x64.tar.gz"}]') }}
+    env:
+      MACOSX_DEPLOYMENT_TARGET: '15.0'       # as OLDEST_MACOS in build_exe.py
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -125,37 +126,34 @@ jobs:
       - run: python -m pip install --upgrade pip
       - run: python -m pip install -r requirements.txt -r requirements-build.txt
       - name: Build
-        run: python build_exe.py --asset ${{ matrix.asset }}
-      # The self-tests run the archive that is published, once extracted.
+        run: python build_exe.py
+      # The self-tests run what is published, once extracted or installed.
       - name: Self-test of the archive (Linux)
         if: runner.os == 'Linux'
         env:
           QT_QPA_PLATFORM: offscreen
         run: |
-          mkdir -p "$RUNNER_TEMP/check" && tar -xzf "dist/${{ matrix.asset }}" -C "$RUNNER_TEMP/check"
+          mkdir -p "$RUNNER_TEMP/check" && tar -xzf "dist/${{ matrix.file }}" -C "$RUNNER_TEMP/check"
           app="$RUNNER_TEMP/check/CeleauSlicer"
           test -f "$app/LICENSE.txt" && test -f "$app/licenses/THIRD_PARTY_NOTICES.txt"
           "$app/CeleauSlicer" --self-test
           "$app/CeleauSlicer" generate --help
           "$app/CeleauSlicer" --plugin tools/check_plugin.py --self-test
           python tools/check_bridge.py "$app/CeleauSlicer"
-      - name: Self-test of the archive (macOS)
+      - name: Self-test of the disk image (macOS)
         if: runner.os == 'macOS'
-        env:
-          QT_QPA_PLATFORM: offscreen
         run: |
-          mkdir -p "$RUNNER_TEMP/check" && ditto -x -k "dist/${{ matrix.asset }}" "$RUNNER_TEMP/check"
-          app="$RUNNER_TEMP/check/CeleauSlicer.app"
-          codesign --verify --deep --strict "$app"
-          "$app/Contents/MacOS/CeleauSlicer" --self-test
-      - name: Self-test of the archive (Windows)
+          python tools/check_mac.py "dist/${{ matrix.file }}" "$RUNNER_TEMP/pictures"
+          python tools/check_bridge.py /Applications/CeleauSlicer.app/Contents/MacOS/CeleauSlicer
+      - name: Self-test of the folder (Windows)
         if: runner.os == 'Windows'
         shell: pwsh
         env:
           QT_QPA_PLATFORM: offscreen
         run: |
           $dest = Join-Path $env:RUNNER_TEMP "check"
-          Expand-Archive -Path "dist/${{ matrix.asset }}" -DestinationPath $dest
+          New-Item -ItemType Directory $dest | Out-Null
+          Copy-Item dist/CeleauSlicer (Join-Path $dest "CeleauSlicer") -Recurse
           $app = Join-Path $dest "CeleauSlicer"
           if (-not (Test-Path (Join-Path $app "licenses/THIRD_PARTY_NOTICES.txt"))) { throw "notices missing" }
           $p = Start-Process -FilePath (Join-Path $app "CeleauSlicer.exe") -ArgumentList '--self-test' -Wait -PassThru
@@ -186,6 +184,4 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          files=("dist/${{ matrix.asset }}")
-          if [ "$RUNNER_OS" = Windows ]; then files+=(dist/CeleauSlicer-Windows-x64-setup.exe); fi
-          gh release upload "$TAG" "${files[@]}" --clobber --repo "$GITHUB_REPOSITORY"
+          gh release upload "$TAG" "dist/${{ matrix.file }}" --clobber --repo "$GITHUB_REPOSITORY"

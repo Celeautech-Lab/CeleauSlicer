@@ -19,5 +19,6 @@ Apparence, coûts, séries, niveau de détail, IA, fichiers.
 | **Fichier de sortie** | l'en-tête de traçabilité en haut de chaque G-code : version, date, options, noms et SHA-256 des fichiers. Jamais un chemin de dossier |
 | **G-code d'autres slicers** | les deux lignes à y ajouter. Voir [son guide](other-gcode.md) |
 | **Stockage** | où vos réglages sont gardés, sur cet ordinateur seulement |
+| **À propos** | version, licence, et s'il faut [surveiller les nouvelles versions](install.md) |
 
 Les fonctions et les plugins ajoutent leurs propres cartes : durées réelles, bobines, scripts…

@@ -42,4 +42,4 @@ python src/main.py
 
 ## Limits
 
-- macOS: it builds, but nobody has opened it yet.
+- macOS: built and tried by automatic tests only, for Apple Silicon. Nobody has used it by hand yet. No version for the Macs with an Intel processor.

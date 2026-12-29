@@ -26,6 +26,7 @@ import plugins
 import series
 import settings
 import share
+import updates
 from assistant import order
 from manual import places
 from slicer import eject, fill, job, schema, split
@@ -40,6 +41,7 @@ from ui.eject_dialog import EjectDialog
 from ui.fill_dialog import FillDialog
 from ui.help_marks import mark
 from ui.help_page import HelpPage, HelpWindow
+from ui.notice import NewVersions, Notice
 from ui.printer_page import PrinterPage
 from ui.preview_page import PreviewPage
 from ui.sequence_page import SequencePage
@@ -119,8 +121,13 @@ class MainWindow(QMainWindow):
         row.setSpacing(0)
         self.sidebar = Sidebar()
         row.addWidget(self.sidebar)
+        right = QVBoxLayout()
+        right.setSpacing(0)
+        row.addLayout(right, 1)
+        self.notice = Notice()
+        right.addWidget(self.notice)
         self.stack = QStackedWidget()
-        row.addWidget(self.stack, 1)
+        right.addWidget(self.stack, 1)
         self.setCentralWidget(central)
 
         self.ws = Workspace(self)
@@ -219,6 +226,9 @@ class MainWindow(QMainWindow):
         self._autosave.setInterval(120_000)
         self._autosave.timeout.connect(self.autosave)
         self._autosave.start()
+        looker = updates.Updates(self)
+        self.versions = NewVersions(self.notice, looker, self.settings_page.look.switch.setChecked)
+        self.settings_page.watch(looker)
         self.assistant = Assistant(self)
         card = AssistantCard(self.assistant)
         card.message.connect(self.snackbar.show_message)
