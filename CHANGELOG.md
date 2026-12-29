@@ -1,6 +1,6 @@
 # Changelog
 
-## 1.1.0 — not released yet
+## 1.1.0 — 29 December 2026
 
 Easier to find one's way. Nothing changed in the G-code.
 
