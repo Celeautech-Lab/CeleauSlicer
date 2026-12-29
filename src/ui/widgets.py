@@ -5,12 +5,13 @@ from __future__ import annotations
 from PySide6.QtCore import (
     QEasingCurve, QLocale, QPointF, QPropertyAnimation, QRectF, QSize, Qt, QTimer, Signal,
 )
-from PySide6.QtGui import QColor, QFont, QFontMetrics, QPainter, QPen
+from PySide6.QtGui import QColor, QFont, QFontMetrics, QIcon, QPainter, QPen, QPixmap
 from PySide6.QtWidgets import (
     QAbstractButton, QAbstractSpinBox, QComboBox, QDoubleSpinBox, QFrame, QGraphicsOpacityEffect,
-    QHBoxLayout, QLabel, QPushButton, QSizePolicy, QSpinBox, QVBoxLayout, QWidget,
+    QHBoxLayout, QLabel, QPushButton, QSizePolicy, QSpinBox, QStyle, QStyleOptionButton, QStylePainter, QVBoxLayout, QWidget,
 )
 
+import app_info
 import resources
 from manual import places
 from ui import i18n, icons, theme
@@ -75,6 +76,8 @@ class Combo(QComboBox):
 
 
 class NavButton(QPushButton):
+    """Page of the menu: its name beside the icon, or under it when the menu is narrow."""
+
     def __init__(self, text: str, icon_name: str, parent: QWidget | None = None):
         super().__init__(text, parent)
         self.setObjectName("NavButton")
@@ -85,8 +88,31 @@ class NavButton(QPushButton):
         self.setCursor(Qt.CursorShape.PointingHandCursor)
         self.setIconSize(QSize(22, 22))
         self.setToolTip(text)
+        self.setAccessibleName(text)
         theme.manager().changed.connect(self._refresh)
         self._refresh()
+
+    def paintEvent(self, event) -> None:  # noqa: N802
+        if self.property("compact") != "true":
+            super().paintEvent(event)
+            return
+        t, p, option = theme.tokens(), QStylePainter(self), QStyleOptionButton()
+        self.initStyleOption(option)
+        option.text, option.icon = "", QIcon()
+        p.drawControl(QStyle.ControlElement.CE_PushButton, option)
+        color = t.bg if self.isChecked() else t.fg if self.underMouse() else t.muted
+        p.drawPixmap((self.width() - 20) // 2, 6, icons.pixmap(self._icon_name, color, 20))
+        font, text = QFont(self.font()), i18n.tr(self._text)
+        font.setWeight(QFont.Weight.Bold if self.isChecked() else QFont.Weight.Medium)
+        for size in (11, 10, 9):
+            font.setPixelSize(size)
+            if QFontMetrics(font).horizontalAdvance(text) <= self.width() - 4:
+                break
+        p.setFont(font)
+        p.setPen(QColor(color))
+        p.drawText(self.rect().adjusted(0, 28, 0, -4), Qt.AlignmentFlag.AlignHCenter | Qt.AlignmentFlag.AlignVCenter,
+                   QFontMetrics(font).elidedText(text, Qt.TextElideMode.ElideRight, self.width() - 2))
+        p.end()
 
     def set_compact(self, compact: bool) -> None:
         self.setText("" if compact else "  " + self._text)
@@ -138,6 +164,44 @@ class BrandLogo(QLabel):
             self.setObjectName("Strong")
         else:
             self.setPixmap(pm)
+
+
+class AppLogo(QLabel):
+    """Mark of CeleauSlicer, with its name when there is room, in the color of the text (light / dark)."""
+
+    def __init__(self, wide: bool = True, height: int = 40, parent: QWidget | None = None):
+        super().__init__(parent)
+        self._wide, self._height = wide, height
+        self.setProperty("raw", True)
+        self.setAccessibleName(app_info.NAME)
+        theme.manager().changed.connect(self._refresh)
+        self._refresh()
+
+    def set_wide(self, wide: bool) -> None:
+        self._wide = wide
+        self._refresh()
+
+    def _refresh(self, *_args) -> None:
+        t = theme.tokens()
+        mark_ = icons.tinted_image(str(resources.asset("images", "app_mark.png")), t.fg, self._height)
+        if mark_.isNull() or not self._wide:
+            self.setPixmap(mark_) if not mark_.isNull() else self.setText(app_info.NAME)
+            return
+        font = QFont(self.font())
+        font.setPixelSize(19)
+        font.setWeight(QFont.Weight.ExtraBold)
+        dpr, wide = mark_.devicePixelRatio(), mark_.width() / mark_.devicePixelRatio()
+        pm = QPixmap(int((wide + 14 + QFontMetrics(font).horizontalAdvance(app_info.NAME)) * dpr), int(self._height * dpr))
+        pm.setDevicePixelRatio(dpr)
+        pm.fill(Qt.GlobalColor.transparent)
+        p = QPainter(pm)
+        p.setRenderHint(QPainter.RenderHint.Antialiasing)
+        p.drawPixmap(0, 0, mark_)
+        p.setFont(font)
+        p.setPen(QColor(t.fg))
+        p.drawText(QRectF(wide + 12, 0, 400, self._height), Qt.AlignmentFlag.AlignVCenter | Qt.AlignmentFlag.AlignLeft, app_info.NAME)
+        p.end()
+        self.setPixmap(pm)
 
 
 class Card(QFrame):

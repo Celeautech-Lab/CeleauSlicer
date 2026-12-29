@@ -146,9 +146,9 @@ class TransitionPage(QWidget):
         self.editor.textChanged.connect(self._update_state)
         card.body.addWidget(self.editor, 1)
 
+        card.body.addWidget(label("Variables (part just printed):", "Muted"))
         tokens = QHBoxLayout()
         tokens.setSpacing(6)
-        tokens.addWidget(label("Variables (part just printed):", "Muted"))
         for name in (*sequencer.TRANSITION_VARIABLES, *sequencer.FILE_VARIABLES):
             btn = QPushButton("{" + name + "}")
             btn.setObjectName("Token")

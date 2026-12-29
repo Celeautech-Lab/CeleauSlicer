@@ -199,7 +199,30 @@ def help_tab() -> None:
     s.keep("help_tab")
 
 
-ALL = {f.__name__: f for f in (prepare, simple, preview, series, plugins, multicolor, printer, help_tab)}
+def tour() -> None:
+    s = Scene()
+    s.w.tour.start()
+    s.w.tour.go(2)
+    s.keep("tour")
+
+
+def rings() -> None:
+    from PySide6.QtCore import QPointF
+    s = Scene()
+    b, view = s.bracket(), s.w.prepare_page.view
+    s.tidy()
+    s.w.ws.select({(b.id, 0)})
+    x, y = b.copies[0]
+    view.fit([x - 45, y - 45, 0], [x + 45, y + 45, 45])
+    s.run(0.3)
+    g = view.gizmo
+    ring = g.screen(g.rings(g.target())[2])
+    g.press(QPointF(*ring[62]))
+    g.move(QPointF(*ring[69]))
+    s.keep("rings", view)
+
+
+ALL = {f.__name__: f for f in (prepare, simple, preview, series, plugins, multicolor, printer, help_tab, tour, rings)}
 
 if __name__ == "__main__":
     if sys.argv[1:2] == ["--one"]:

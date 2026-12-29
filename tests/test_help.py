@@ -19,7 +19,9 @@ class Pages(unittest.TestCase):
     def test_places_exist(self):
         pages = manual.pages("en")
         for title, page in {**places.TITLES, **places.TABS}.items():
+            page, _, anchor = page.partition("#")
             self.assertIn(page, pages, title)
+            self.assertTrue(not anchor or f'name="{anchor}"' in markdown.body(pages[page].body), title)
         for name in extras.ALL:
             self.assertIn(manual.find(f"feature:{name}")[0], pages, name)
 
@@ -70,7 +72,7 @@ except unittest.SkipTest:
 if WindowCase is not None:
     from PySide6.QtCore import QEvent, QPoint, QPointF, Qt
     from PySide6.QtGui import QHelpEvent, QMouseEvent
-    from PySide6.QtWidgets import QApplication, QMenu, QPushButton, QWidget
+    from PySide6.QtWidgets import QApplication, QLabel, QMenu, QPushButton, QWidget
 
     from ui import help_marks
     from ui.help_marks import HelpMark
@@ -109,7 +111,7 @@ if WindowCase is not None:
             self.assertIs(self.w.stack.currentWidget(), self.w.help_page)
             self.assertEqual(self.view.now, "brush")
             self.w.show_page(0)
-            name = self.w.prepare_page.editors["series:process"].rows["layer_height"][1].findChildren(QWidget)[0]
+            name = self.w.prepare_page.editors["series:process"].rows["layer_height"][1].findChildren(QLabel)[0]
             self.ctrl_click(name)
             self.assertEqual(self.view.now, "settings-quality#layer_height")
 
@@ -194,7 +196,7 @@ if WindowCase is not None:
             mark = page.lines["curved_tops"].findChildren(HelpMark)[0]
             mark.click()
             self.assertEqual(self.view.now, "curved_tops")
-            self.assertTrue(any("Never printed" in x.text() for x in page.lines["curved_tops"].findChildren(__import__("PySide6.QtWidgets", fromlist=["QLabel"]).QLabel)))
+            self.assertTrue(any("Never printed" in x.text() for x in page.lines["curved_tops"].findChildren(QLabel)))
             self.assertIsInstance(mark, QPushButton)
 
 

@@ -25,7 +25,7 @@ TITLES = {
     "Tag files": "other-gcode", "Your printer": "printer", "Validation report": "problems",
 }
 #: tab of the settings -> page of the reference
-TABS = {"Quality": "settings-quality", "Strength": "settings-strength", "Support": "settings-support", "Speed": "settings-speed", "Special": "settings-special",
+TABS = {"Favorites": "settings-levels#favorites", "Quality": "settings-quality", "Strength": "settings-strength", "Support": "settings-support", "Speed": "settings-speed", "Special": "settings-special",
         "Multi": "settings-multi", "Filament": "settings-filament", "Printer": "settings-printer", "Ejection": "settings-ejection"}
 
 

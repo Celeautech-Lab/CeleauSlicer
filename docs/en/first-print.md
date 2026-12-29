@@ -7,7 +7,11 @@ From an empty window to a part on the bed, in six steps.
 
 > **Never printed.** The G-code is checked by calculation (automatic tests), not on a machine.
 
-1. **Describe your printer.** The window opens by itself the first time. Best way: read a file made for this printer by the slicer that you already use. See [Describe your printer](printer.md).
+The first time, CeleauSlicer asks for your language and whether you want its guide. **I am using CeleauSlicer for the first time** shows these steps in the real window, on your own part or on a cube of 20 mm. It can be stopped at any time, and started again with **Guided tour**, at the top of the Help tab.
+
+![The guide, in the window](../../media/tour.png)
+
+1. **Describe your printer.** The guide opens the window; without the guide, it opens when the application starts, as long as there is no printer. Best way: read a file made for this printer by the slicer that you already use. See [Describe your printer](printer.md).
 2. **Add a small part** that you know well: button **Add models**, or drop the file on the plate. A cube of 20 mm is a good choice.
 3. **Choose the filament** that is really on the spool, and the process profile.
 4. **Slice** with **Slice plate** (`Ctrl+R`).

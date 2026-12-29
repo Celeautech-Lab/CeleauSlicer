@@ -12,6 +12,7 @@ from PySide6.QtOpenGLWidgets import QOpenGLWidget
 
 from slicer.project import COLORS
 from ui import theme
+from ui.gizmo import SIZE, Gizmo
 
 try:
     import OpenGL
@@ -22,8 +23,8 @@ except ImportError:  # shown as a message by the widget
 
 _LIT_V = """#version 330 core
 layout(location=0) in vec3 p; layout(location=1) in vec3 n; layout(location=2) in vec4 tint;
-uniform mat4 mvp; uniform vec3 at; out vec3 N; out float Z; out vec3 L; flat out vec4 T;
-void main(){ N=n; L=p; T=tint; Z=p.z+at.z; gl_Position=mvp*vec4(p+at,1.0); }"""
+uniform mat4 mvp; uniform vec3 at; uniform mat3 turn; uniform vec3 pivot; out vec3 N; out float Z; out vec3 L; flat out vec4 T;
+void main(){ vec3 q=turn*(p-pivot)+pivot+at; N=turn*n; L=p; T=tint; Z=q.z; gl_Position=mvp*vec4(q,1.0); }"""
 _LIT_F = """#version 330 core
 in vec3 N; in float Z; in vec3 L; flat in vec4 T; out vec4 o; uniform int tinted; uniform sampler2D touches; uniform int ntouches; uniform vec3 palette[16]; uniform vec3 bands[24]; uniform int nbands; uniform sampler2D dabs; uniform int ndabs; uniform vec3 block; uniform vec3 force; uniform vec3 seam; uniform vec3 color; uniform vec3 eye; uniform float hang; uniform vec3 mark; uniform float alpha;
 void main(){ vec3 n=normalize(N); float l=0.42+0.38*max(dot(n,normalize(vec3(0.35,-0.5,0.8))),0.0)+0.20*max(dot(n,normalize(eye)),0.0);
@@ -362,6 +363,8 @@ class PlateView(_GLBase):
     painted = Signal(str, object, bool, object, int)     # item id, point in the item, erase, normal, triangle
     tower_moved = Signal(float, float)
     paint_done = Signal()
+    turned = Signal(int, float)              # axis of the bed, degrees
+    sized = Signal(float)                    # factor along the three axes
 
     def __init__(self, parent=None):
         super().__init__(parent)
@@ -384,6 +387,25 @@ class PlateView(_GLBase):
         self._drag = None
         self._offset = (0.0, 0.0)
         self._moving = False
+        self.handles = True                  # rings and corners around the selection
+        self.gizmo = Gizmo(self)
+        self.setMouseTracking(True)
+
+    def update(self, *args) -> None:
+        super().update(*args)
+        if hasattr(self, "gizmo"):
+            self.gizmo.layer.update()
+
+    def resizeEvent(self, event) -> None:  # noqa: N802
+        super().resizeEvent(event)
+        if hasattr(self, "gizmo"):
+            self.gizmo.layer.resize(self.size())
+
+    def leaveEvent(self, event) -> None:  # noqa: N802
+        super().leaveEvent(event)
+        if self.gizmo.hot is not None and self.gizmo.drag is None:
+            self.gizmo.hot = None
+            self.gizmo.layer.update()
 
     def set_objects(self, objects: list[tuple], selection: set) -> None:
         self.objects, self.selection = objects, set(selection)
@@ -517,6 +539,9 @@ class PlateView(_GLBase):
                 GL.glBlendFunc(GL.GL_SRC_ALPHA, GL.GL_ONE_MINUS_SRC_ALPHA)
                 GL.glDepthMask(GL.GL_FALSE)
             self._uniform(p, "at", float(x + dx), float(y + dy), float(z))
+            turn, pivot = (self.gizmo.shape(tri) if sel else None) or (np.eye(3), np.zeros(3))
+            GL.glUniformMatrix3fv(GL.glGetUniformLocation(p, "turn"), 1, GL.GL_TRUE, turn.astype(np.float32))
+            self._uniform(p, "pivot", *map(float, pivot))
             GL.glBindVertexArray(vao)
             GL.glDrawArrays(GL.GL_TRIANGLES, 0, n)
         GL.glDepthMask(GL.GL_TRUE)
@@ -527,10 +552,11 @@ class PlateView(_GLBase):
         GL.glBindBuffer(GL.GL_ARRAY_BUFFER, self._box_vbo)
         for item, copy, tri, x, y, z, _kind in self.objects:
             if (item, copy) in self.selection:
-                q = tri.reshape(-1, 3)
                 off = [x, y, z] if self._tower else [x + self._offset[0], y + self._offset[1], z]
-                lo, hi = q.min(0) + off, q.max(0) + off
-                c = np.array([[(lo, hi)[(k >> a) & 1][a] for a in range(3)] for k in range(8)], np.float32)
+                lo, hi = self.gizmo.box(tri)
+                c = np.array([[(lo, hi)[(k >> a) & 1][a] for a in range(3)] for k in range(8)])
+                turn, pivot = self.gizmo.shape(tri) or (np.eye(3), np.zeros(3))
+                c = ((c - pivot) @ turn.T + pivot + off).astype(np.float32)
                 e = c[[0, 1, 1, 3, 3, 2, 2, 0, 4, 5, 5, 7, 7, 6, 6, 4, 0, 4, 1, 5, 2, 6, 3, 7]]
                 GL.glBufferData(GL.GL_ARRAY_BUFFER, e.nbytes, e, GL.GL_STREAM_DRAW)
                 GL.glDrawArrays(GL.GL_LINES, 0, 24)
@@ -572,6 +598,8 @@ class PlateView(_GLBase):
         if event.button() != Qt.MouseButton.LeftButton:
             self._press = event.position()
             return
+        if self.gizmo.press(event.position()):
+            return
         hit = self.pick(event.position())
         if self.on_click is not None and hit is not None:
             self.on_click(hit, event.position())
@@ -605,6 +633,12 @@ class PlateView(_GLBase):
         return kind == "part"
 
     def mouseMoveEvent(self, event):  # noqa: N802
+        if self.gizmo.drag is not None:
+            self.gizmo.move(event.position(), bool(event.modifiers() & Qt.KeyboardModifier.ShiftModifier))
+            self._last = event.position()
+            return
+        if not event.buttons():
+            self.gizmo.hover(event.position())
         if self._stroke and event.buttons() & Qt.MouseButton.LeftButton:
             way = event.position() - self._last           # a quick move gives few points: the line between them is painted
             steps = min(40, max(1, round(way.manhattanLength() / 6)))
@@ -629,6 +663,12 @@ class PlateView(_GLBase):
         super().mouseMoveEvent(event)
 
     def mouseReleaseEvent(self, event):  # noqa: N802
+        if self.gizmo.drag is not None and event.button() == Qt.MouseButton.LeftButton:
+            done = self.gizmo.release()
+            if done is not None:
+                self.sized.emit(done[1]) if done[0] == SIZE else self.turned.emit(*done)
+            self.gizmo.hover(event.position())
+            return
         if event.button() == Qt.MouseButton.RightButton:
             if (event.position() - getattr(self, "_press", event.position())).manhattanLength() < 5:
                 hit = self.pick(event.position())

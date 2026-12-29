@@ -17,7 +17,7 @@ from ui.widgets import Button, Segmented, SwitchRow, label
 
 class PrinterDialog(Dialog):
     def __init__(self, parent):
-        super().__init__(parent, "Your printer", "printer", width=540)
+        super().__init__(parent, "Your printer", "printer", width=620)
         self.saved: str | None = None
         self.body.addWidget(label(
             "Nothing is preset: enter the values of your machine. They stay on this computer and can be changed later.", "Muted", wrap=True))

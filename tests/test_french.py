@@ -406,7 +406,7 @@ class French(unittest.TestCase):
             w.close()
         known = set(i18n._exact.values()) | {"printer.local", "s.pdf", "Cura", "PrusaSlicer", "OrcaSlicer / Bambu Studio", "CeleauTech"}
         missing = {t for t in missing if t.strip() not in known and t.strip() not in i18n._exact}
-        noise = re.compile(r"Qq|^\d|https?:|\.txt$|^[a-z_]+$|tmp|^; |^[a-z_]+\n|\n[a-z_]+$|gmail|^v\d|Antoine|PolyForm|CeleauSlicer\s|^(Position|Rotation) [XYZ]$|Settings →|settings →|Settings.*→|^\w+\. \d+ |^Filament \d|^Couleur du filament \d|^Filament profile$")
+        noise = re.compile(r"Qq|^\d|https?:|\.txt$|^[a-z_]+$|tmp|^; |^[a-z_]+\n|\n[a-z_]+$|gmail|^v\d|Antoine|PolyForm|CeleauSlicer\s|^(Position|Rotation) [XYZ]$|Settings →|settings →|Settings.*→|^\w+\. \d+ |^Filament \d|^Couleur du filament \d|^Filament profile$|^Favoris : ")
         self.assertEqual(sorted(t for t in missing if not noise.search(t)), [])
 
 

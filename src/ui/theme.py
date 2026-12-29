@@ -109,7 +109,7 @@ QToolTip {{ color: {t.bg}; background: {t.fg}; border: none; border-radius: 8px;
 QPushButton#NavButton {{ text-align: left; padding: 0 14px; min-height: 44px;
     border: none; border-radius: 12px; color: {t.muted}; background: transparent;
     font-weight: 500; font-size: 14px; }}
-QPushButton#NavButton[compact="true"] {{ text-align: center; padding: 0; }}
+QPushButton#NavButton[compact="true"] {{ text-align: center; padding: 0; min-height: 48px; max-height: 48px; }}
 QPushButton#NavButton:hover {{ background: {t.surface_high}; color: {t.fg}; }}
 QPushButton#NavButton:checked {{ background: {t.fg}; color: {t.bg}; font-weight: 700; }}
 
@@ -153,6 +153,14 @@ QPushButton[variant="filled"]:disabled {{ background: {t.outline_variant};
     border-color: {t.outline_variant}; color: {t.muted}; }}
 QPushButton[variant="text"] {{ border: none; padding: 0 12px; }}
 QPushButton[variant="small"] {{ border: none; border-radius: 8px; padding: 0 7px; min-height: 28px; max-height: 28px; font-size: 12px; }}
+QPushButton[variant="link"] {{ border: none; border-radius: 8px; padding: 0 4px; min-height: 26px; max-height: 26px; font-size: 12px; text-decoration: underline; }}
+QPushButton#Fold {{ min-height: 32px; max-height: 32px; padding: 0 10px; border-radius: 10px; border: 1px solid {t.outline_variant}; }}
+QPushButton#Choice {{ min-height: 74px; text-align: left; border: 1px solid {t.outline_variant}; border-radius: 14px; }}
+QPushButton#Choice:hover {{ background: {t.surface_low}; }}
+QPushButton#Choice:checked {{ border: 2px solid {t.fg}; background: {t.surface_low}; }}
+#Bubble {{ background: {t.bg}; border: 2px solid {t.fg}; border-radius: 14px; }}
+QPushButton#BubbleNext {{ min-height: 34px; max-height: 34px; padding: 0 14px; }}
+#ToolLine {{ background: {t.outline_variant}; }}
 QPushButton[variant="use"] {{ min-height: 40px; max-height: 40px; padding: 0 8px; text-align: left; font-size: 12px; border-color: {t.outline_variant}; }}
 QPushButton[variant="use"]:checked {{ border: 2px solid {t.fg}; padding: 0 7px; background: {t.surface_high}; font-weight: 700; }}
 #Dots {{ font-size: 10px; letter-spacing: 1px; }}

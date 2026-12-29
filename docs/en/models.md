@@ -16,6 +16,12 @@ A STEP or 3MF file with several solids asks whether they are one part or several
 ## Place
 
 - Drag a part on the bed, or type its position, rotation, size and scale in the **Object** tab.
+- **Turn it with the mouse.** Three rings surround the selected part: blue around the height, red from left to right, green from front to back. They are the directions of the bed, whatever was turned before. The angle goes degree by degree and catches every 45°; `Shift` frees it. What becomes too steep to print without support turns orange while you turn.
+- **Change its size with the mouse.** Pull a square at a corner of its top: the proportions stay, and the longest side goes millimeter by millimeter (`Shift`: any size).
+- Nothing changes before the button is released; `Esc` gives up, `Ctrl+Z` goes back.
+
+![A part and its rings](../../media/rings.png)
+
 - **Lay on a face** (`F`): click the face that goes on the bed. **Auto-orient** looks for the side that leaves the least in the air.
 - **Arrange** (`A`) places everything. When the plate is full, the rest goes on new plates.
 - **Copies** share the settings of their object.

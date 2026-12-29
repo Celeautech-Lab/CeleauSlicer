@@ -45,8 +45,9 @@ from ui.preview_page import PreviewPage
 from ui.sequence_page import SequencePage
 from ui.settings_page import SettingsPage
 from ui.tagging_dialog import TaggingDialog
+from ui.tour import Tour
 from ui.transition_page import TransitionPage
-from ui.widgets import BrandLogo, NavButton, Snackbar, label
+from ui.widgets import AppLogo, NavButton, Snackbar, label
 from ui.workspace import Workspace
 
 COMPACT_BELOW = 1500  # px: the rail shows icons only below this window width
@@ -58,11 +59,9 @@ class Sidebar(QFrame):
         super().__init__(parent)
         self.setObjectName("Sidebar")
         col = QVBoxLayout(self)
-        col.setContentsMargins(12, 20, 12, 16)
-        col.setSpacing(6)
-        self.logo = BrandLogo(True, 30)
+        self.logo = AppLogo(True, 44)
         col.addWidget(self.logo, 0, Qt.AlignmentFlag.AlignHCenter)
-        col.addSpacing(22)
+        col.addSpacing(10)
         self.group = QButtonGroup(self)
         self.group.setExclusive(True)
         self.buttons: list[NavButton] = []
@@ -89,7 +88,10 @@ class Sidebar(QFrame):
             return
         self._compact = compact
         self.setFixedWidth(84 if compact else 220)
-        self.logo.set_wide(not compact, 36 if compact else 30)
+        side = 8 if compact else 12
+        self._col.setContentsMargins(side, 14, side, 12)
+        self._col.setSpacing(3 if compact else 6)
+        self.logo.set_wide(not compact)
         self.footer.setText(f"v{app_info.VERSION}" if compact else f"{app_info.NAME}\nv{app_info.VERSION}")
         for btn in self.buttons:
             btn.set_compact(compact)
@@ -210,6 +212,8 @@ class MainWindow(QMainWindow):
                           (QKeySequence("Ctrl+R"), self.slice_current), (QKeySequence("Ctrl+G"), self._generate_shortcut)):
             QShortcut(key, self).activated.connect(slot)
         QShortcut(QKeySequence("F1"), self).activated.connect(lambda: self.show_help(help_marks.under_mouse() or "index"))
+        self.tour = Tour(self)
+        self.help_page.tour_wanted.connect(self.tour.start)
         self._recovery = settings.user_config_dir() / f"recovery{SUFFIX}"
         self._autosave = QTimer(self)
         self._autosave.setInterval(120_000)
@@ -297,6 +301,7 @@ class MainWindow(QMainWindow):
         for page in self.series_pages:
             self.sidebar.buttons[self.stack.indexOf(page)].setVisible(on)
         self.prepare_page.plates.set_series(on)
+        self.prepare_page.set_series(on)
         self.preview_page.set_series(on)
         if not on and self.stack.currentWidget() in self.series_pages:
             self.show_page(0)

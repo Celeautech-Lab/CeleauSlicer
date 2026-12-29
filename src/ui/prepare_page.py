@@ -5,25 +5,27 @@ from __future__ import annotations
 from pathlib import Path
 
 import numpy as np
-from PySide6.QtCore import Qt, Signal
-from PySide6.QtGui import QIcon, QKeySequence, QShortcut
+from PySide6.QtCore import QPointF, Qt, Signal
+from PySide6.QtGui import QColor, QFont, QFontMetrics, QIcon, QKeySequence, QPainter, QPen, QShortcut
 from PySide6.QtWidgets import (
     QButtonGroup, QDoubleSpinBox, QFileDialog, QFrame, QGridLayout, QHBoxLayout, QLineEdit, QListWidget, QListWidgetItem,
-    QMenu, QProgressBar, QScrollArea, QSlider, QStackedWidget, QVBoxLayout, QWidget,
+    QMenu, QProgressBar, QPushButton, QScrollArea, QSlider, QStackedWidget, QVBoxLayout, QWidget,
 )
 
 import extras
+import settings
 import share
 from manual.places import feature
 from slicer import bench, mesh_io, multi, profiles, solids
 from slicer.project import KINDS
 from slicer.schema import FILAMENT, PRINTER, PROCESS
-from ui import dialogs
+from ui import dialogs, theme
 from ui import share_dialog
 from ui.bench_dialog import BenchDialog, ResultDialog
 from ui.changes_dialog import ChangesDialog
 from ui.filaments_box import FilamentsBox, Swatch, color_menu, fill_combo, swatch
 from ui.help_marks import PROPERTY, mark
+from ui import i18n
 from ui.i18n import tr
 from ui.plates_bar import PlatesBar
 from ui.materials_dialog import MaterialsDialog
@@ -40,6 +42,46 @@ NEW_PRINTER = "\0new"                 # entry of the list that is not a profile
 LIBRARY = "\0library"
 MODEL_FILTER = "3D models (*.stl *.3mf *.obj *.step *.stp);;All files (*)"
 SCOPE_TITLES = {PRINTER: "Printer", FILAMENT: "Filament", PROCESS: "Process"}
+
+
+#: tools of the view, by what they need: nothing, a part on the plate, a selection
+TOOLS = (("add", "arrange", "fit", "bench"), ("paint", "volume"), ("orient", "flat", "rotate", "mirror", "copy", "trash"))
+TALL = 900                            # px: under this height, the profiles take one line
+
+
+class Fold(QPushButton):
+    """Line that shows or hides what is under it; closed, it says what it hides."""
+
+    def __init__(self, text: str):
+        super().__init__()
+        self.setObjectName("Fold")
+        self.setProperty("raw", True)
+        self.setCheckable(True)                  # checked = open
+        self.setCursor(Qt.CursorShape.PointingHandCursor)
+        self._title, self._short = text, ""
+        self.setAccessibleName(text)
+
+    def show_short(self, text: str) -> None:
+        self._short = text
+        self.setToolTip("" if self.isChecked() else text)
+        self.update()
+
+    def paintEvent(self, event) -> None:  # noqa: N802
+        super().paintEvent(event)
+        t, p = theme.tokens(), QPainter(self)
+        p.setRenderHint(QPainter.RenderHint.Antialiasing)
+        on, font = self.isChecked(), QFont(self.font())
+        font.setPixelSize(12)
+        font.setWeight(QFont.Weight.Bold if on else QFont.Weight.DemiBold)
+        p.setFont(font)
+        p.setPen(QColor(t.fg))
+        text = tr(self._title) if on else self._short
+        p.drawText(self.rect().adjusted(11, 0, -30, 0), Qt.AlignmentFlag.AlignVCenter | Qt.AlignmentFlag.AlignLeft,
+                   QFontMetrics(font).elidedText(text, Qt.TextElideMode.ElideRight, self.width() - 42))
+        x, y, s = self.width() - 17.0, self.height() / 2, -1 if on else 1
+        p.setPen(QPen(QColor(t.fg), 1.6))
+        p.drawPolyline([QPointF(x - 4, y - 2 * s), QPointF(x, y + 2 * s), QPointF(x + 4, y - 2 * s)])
+        p.end()
 
 
 class PreparePage(QWidget):
@@ -107,9 +149,20 @@ class PreparePage(QWidget):
             ("bench", "bench", "Test benches: temperature, overhangs, any two settings", self.test_bench),
             ("fit", "fit", "Whole bed (0)", self.view.home),
         ):
-            b = mark(self._icon(icon, tip, slot, "tool"), {"paint": "brush", "volume": "brush", "bench": "benches", "fit": "window"}.get(name, "models"))
-            t.addWidget(b)
-            self.tool[name] = b
+            self.tool[name] = mark(self._icon(icon, tip, slot, "tool"),
+                                   {"paint": "brush", "volume": "brush", "bench": "benches", "fit": "window"}.get(name, "models"))
+        self._tool_lines: list[QFrame] = []
+        for names in TOOLS:
+            if names is not TOOLS[0]:
+                line = QFrame()
+                line.setObjectName("ToolLine")
+                line.setFixedHeight(1)
+                t.addSpacing(2)
+                t.addWidget(line)
+                t.addSpacing(2)
+                self._tool_lines.append(line)
+            for name in names:
+                t.addWidget(self.tool[name])
         self.tool["flat"].setCheckable(True)
         self.tool["paint"].setCheckable(True)
         self.brush = QFrame(self.view)
@@ -189,7 +242,12 @@ class PreparePage(QWidget):
         p.setSpacing(10)
         self.presets: dict[str, Combo] = {}
         self._expert: list[QWidget] = []         # hidden in simple mode
-        grid = QGridLayout()
+        self.fold = Fold("Printer, filament and profile")
+        self.fold.clicked.connect(self._fold_clicked)
+        p.addWidget(self.fold)
+        self.profiles_box = QWidget()
+        grid = QGridLayout(self.profiles_box)
+        grid.setContentsMargins(0, 0, 0, 0)
         grid.setHorizontalSpacing(6)
         grid.setVerticalSpacing(6)
         grid.setColumnStretch(1, 1)
@@ -245,13 +303,24 @@ class PreparePage(QWidget):
             grid.addWidget(save, r, 3)
             self._expert += [edit, save]
             self.presets[scope] = box
-        p.addLayout(grid)
+        p.addWidget(self.profiles_box)
         self.level = "series"
+        self.series_mode = True
+        self._before = False                     # something was selected
         self.levels = Segmented([("series", "Series"), ("plate", "Plate"), ("object", "Object")], "series")
         self.levels.changed.connect(self.show_level)
         p.addWidget(self.levels)
-        self.level_hint = label("", "CardSubtitle", wrap=True)
-        p.addWidget(self.level_hint)
+        self.scope_line = QWidget()              # what a change will touch, and the way to the other choice
+        line = QHBoxLayout(self.scope_line)
+        line.setContentsMargins(0, 0, 0, 0)
+        line.setSpacing(6)
+        self.level_hint = label("", "Strong", wrap=True)
+        self.level_hint.setProperty("raw", True)     # it holds names
+        line.addWidget(self.level_hint, 1)
+        self.level_other = Button("", None, "link")
+        self.level_other.clicked.connect(lambda: self.show_level("series" if self.level == "object" else "object"))
+        line.addWidget(self.level_other, 0, Qt.AlignmentFlag.AlignTop)
+        p.addWidget(self.scope_line)
 
         self.bars = {level: SettingsBar(ws, level) for level in ("plate", "object")}
         for bar in self.bars.values():
@@ -263,8 +332,13 @@ class PreparePage(QWidget):
         self.simple = SimplePanel(ws)
         self.simple.message.connect(self.message)
         self.simple.hide()
-        p.addWidget(self.simple, 1)
-        self._expert += [self.levels, self.level_hint, self.stack]
+        self.simple_area = QScrollArea()         # small screens: the buttons keep their height, the panel scrolls
+        self.simple_area.setWidgetResizable(True)
+        self.simple_area.setHorizontalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAlwaysOff)
+        self.simple_area.setWidget(self.simple)
+        self.simple_area.hide()
+        p.addWidget(self.simple_area, 1)
+        self._expert += [self.levels, self.scope_line, self.stack]
         self.editors: dict[str, SettingsPanel] = {}
         for key, scopes, per_object in (("series:process", (PROCESS,), False), ("series:filament", (FILAMENT,), False),
                                         ("series:printer", (PRINTER,), False), ("plate", (PROCESS,), False),
@@ -318,6 +392,8 @@ class PreparePage(QWidget):
         self.view.painted.connect(self._paint)
         self.view.paint_done.connect(ws.commit)
         self.view.tower_moved.connect(ws.move_tower)
+        self.view.turned.connect(self.rotate)
+        self.view.sized.connect(self._sized)
         for key, slot in ((QKeySequence.StandardKey.Undo, ws.undo), (QKeySequence.StandardKey.Redo, ws.redo),
                           (QKeySequence("Ctrl+Y"), ws.redo), (QKeySequence("Ctrl+I"), self.add_models),
                           (QKeySequence("Ctrl+D"), self.duplicate), (QKeySequence("Ctrl+A"), self.select_all),
@@ -370,17 +446,69 @@ class PreparePage(QWidget):
 
     def set_simple(self, on: bool) -> None:
         """Simple mode: the uses take the place of the settings. Nothing is lost either way."""
-        for w in (*self._expert, self.tool["paint"], self.tool["volume"], self.tool["bench"], self.import_btn):
+        for w in (*self._expert, self.import_btn):
             w.setVisible(not on)
         self.plates.bench_action.setVisible(not on)
         self.more.setVisible(not on and not self.more_menu.isEmpty())
         self.simple.setVisible(on)
+        self.simple_area.setVisible(on)
         self.simple.set_on(on)
         self.mode_btn.setText("All the settings" if on else "Simple mode")
         self.mode_btn.set_icon_name("settings" if on else "star")
         self.mode_btn.setToolTip("Every setting, with those that the use has chosen" if on else "Choose what each part is for, the software sets the rest")
         self.show_level(self.level)
-        self.tools.adjustSize()
+        self._show_tools()
+        self._show_fold()
+
+    def set_series(self, on: bool) -> None:
+        """Without the pages of the series, nothing is called a series."""
+        self.series_mode = on
+        self.levels._buttons["series"].setText("Series" if on else "Everything")
+        self._fill_editor()
+
+    def _show_tools(self) -> None:
+        """Only the tools that can do something now."""
+        some, chosen = bool(self.ws.plate.items), bool(self.ws.selection)
+        shown = {"bench": not self.simple.on, "paint": some and not self.simple.on, "volume": some and not self.simple.on,
+                 **{name: chosen for name in TOOLS[2]}, "flat": chosen or self.tool["flat"].isChecked()}
+        for name, b in self.tool.items():
+            b.setVisible(shown.get(name, True))
+            b.setEnabled(name not in ("orient", "rotate", "mirror", "copy", "trash") or chosen)
+        for line, names in zip(self._tool_lines, TOOLS[1:]):
+            line.setVisible(any(shown.get(n, True) for n in names))
+        self.tools.layout().activate()
+        self._layout_overlays()
+
+    # ------------------------------------------------------------ profiles on one line
+    def _fold_clicked(self, on: bool) -> None:
+        try:
+            settings.save_folded(not on)
+        except OSError:
+            pass                                 # only a preference
+        self._show_fold()
+
+    def unfold(self) -> None:
+        """For now only: something must be shown there."""
+        self.fold.setChecked(True)
+        self.profiles_box.show()
+
+    def _show_fold(self) -> None:
+        ws, chosen = self.ws, settings.load_folded()
+        closed = ws.has_printer and (self.height() < TALL if chosen is None else chosen)
+        self.fold.setEnabled(ws.has_printer)     # nothing is hidden before there is a printer
+        self.fold.setChecked(not closed)
+        self.profiles_box.setVisible(not closed)
+        names = [ws.project.presets[PRINTER] or tr("Choose a printer"), tr(ws.project.presets[FILAMENT])]
+        if more := len(ws.project.filaments) - 1:
+            names[-1] += f" +{more}"
+        if not self.simple.on:
+            names.append(tr(ws.project.presets[PROCESS]))
+        self.fold.show_short("  ·  ".join(names))
+
+    def resizeEvent(self, event) -> None:  # noqa: N802
+        super().resizeEvent(event)
+        if (event.size().height() < TALL) != (event.oldSize().height() < TALL):
+            self._show_fold()
 
     def _build_object_page(self) -> QWidget:
         page = QWidget()
@@ -390,7 +518,6 @@ class PreparePage(QWidget):
         col.setSpacing(8)
         self.list = QListWidget()
         self.list.setSelectionMode(QListWidget.SelectionMode.ExtendedSelection)
-        self.list.setFixedHeight(124)
         self.list.setAccessibleName("Objects of the plate")
         self.list.itemSelectionChanged.connect(self._list_selected)
         col.addWidget(self.list)
@@ -456,6 +583,7 @@ class PreparePage(QWidget):
         self.no_object.setAlignment(Qt.AlignmentFlag.AlignTop)
         col.addWidget(self.no_object, 1)
         self.editors["object"].setMinimumHeight(230)
+        self.editors["object"].layout().setContentsMargins(0, 0, 10, 0)
         area = QScrollArea()                     # small screens: the whole page scrolls
         area.setWidgetResizable(True)
         area.setHorizontalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAlwaysOff)
@@ -510,7 +638,8 @@ class PreparePage(QWidget):
         self.best_btn.setVisible(bool(plate.bench))
         self.plates.best_action.setVisible(bool(plate.bench))
         self._update_footer()
-        self._layout_overlays()
+        self._show_fold()
+        self._show_tools()
 
     def _update_footer(self) -> None:
         ws, plate = self.ws, self.ws.plate
@@ -544,20 +673,27 @@ class PreparePage(QWidget):
             changed = set(ws.modified(self.scope))
             config = ws.config_of(self.scope)
             self._editor().set_values(lambda k: (config[k], k in changed))
-            hint = {PROCESS: "Applies to every plate of the series.", FILAMENT: "Filament settings, for the whole series.",
-                    PRINTER: "Printer settings, for the whole series."}[self.scope]
-            if self.scope == FILAMENT and len(ws.project.filaments) > 1:
-                hint = f"Settings of filament {ws.slot + 1}: {tr(ws.preset_of(FILAMENT))}"
+            if self.scope == PROCESS:
+                hint = tr("You are changing the whole series" if self.series_mode else "You are changing all the plates" if len(ws.project.plates) > 1
+                          else "You are changing all the parts")
+            elif self.scope == PRINTER:
+                hint = i18n.fill("You are changing the printer {0}", ws.project.presets[PRINTER] or "—")
+            else:
+                hint = i18n.fill("You are changing the filament {0}", (f"{ws.slot + 1}: " if len(ws.project.filaments) > 1 else "") + tr(ws.preset_of(FILAMENT)))
         elif level == "plate":
             self._editor().set_values(lambda k: ws.value("plate", k))
             n = len(ws.plate.overrides)
-            hint = f"Only for {ws.plate.name}." + (f" {n} setting{'s' if n > 1 else ''} of its own." if n else "")
+            hint = i18n.fill("You are changing {0} only", ws.plate.name) + (f" ({tr(f'{n} setting' + ('s' if n > 1 else '') + ' of its own')})" if n else "")
         else:
             items = ws.selected_items()
             if items:
                 self._editor().set_values(lambda k: ws.value("object", k))
-            hint = "Only for the selected objects."
+            hint = (i18n.fill("You are changing {0} only", items[0].name) if len(items) == 1 else tr(f"You are changing the {len(items)} selected objects")
+                    if items else tr("Nothing is selected"))
         self.level_hint.setText(hint)
+        chosen = ws.selected_items()
+        self.level_other.setVisible(level == "object" or level == "series" and self.scope == PROCESS and bool(chosen))
+        self.level_other.setText("Change everything" if level == "object" else "Only this part" if len(chosen) == 1 else "Only these parts")
 
     def show_level(self, level: str) -> None:
         self.level = level
@@ -595,6 +731,7 @@ class PreparePage(QWidget):
                 row.setToolTip("Has its own settings")
             self.list.addItem(row)
             row.setSelected(item.id in chosen)
+        self.list.setFixedHeight(min(4, max(1, len(ws.plate.items))) * 31 + 12)
         self.list.blockSignals(False)
         items = ws.selected_items()
         self.transform.setVisible(bool(items))
@@ -633,9 +770,12 @@ class PreparePage(QWidget):
         self.view.selection = set(self.ws.selection)
         self.view.update()
         self._fill_objects()
-        self._fill_editor()
-        for name in ("orient", "rotate", "mirror", "copy", "trash"):
-            self.tool[name].setEnabled(bool(self.ws.selection))
+        before, self._before = self._before, bool(self.ws.selection)
+        if self.level == "object" and before and not self._before and not self.list.hasFocus():
+            self.show_level("series")            # nothing is chosen any more: back to what applies to everything
+        else:
+            self._fill_editor()
+        self._show_tools()
 
     # ------------------------------------------------------------ overlays
     def eventFilter(self, obj, event):  # noqa: N802
@@ -676,7 +816,9 @@ class PreparePage(QWidget):
         self.ws.select({(i.id, k) for i in self.ws.plate.items for k in range(len(i.copies))})
 
     def _escape(self) -> None:
-        if self.view.painting:
+        if self.view.gizmo.drag is not None:
+            self.view.gizmo.cancel()
+        elif self.view.painting:
             self.tool["paint"].click()
         elif self.view.pick_face:
             self.tool["flat"].click()
@@ -906,7 +1048,12 @@ class PreparePage(QWidget):
 
     def rotate(self, axis: int, degrees: float) -> None:
         for item in self.ws.selected_items():
-            item.rotation[axis] = (item.rotation[axis] + degrees + 180) % 360 - 180
+            self.ws.project.turn(item, axis, degrees)
+        self.ws.commit()
+
+    def _sized(self, factor: float) -> None:
+        for item in self.ws.selected_items():
+            item.scale = [round(s * factor, 9) for s in item.scale]
         self.ws.commit()
 
     def mirror(self) -> None:

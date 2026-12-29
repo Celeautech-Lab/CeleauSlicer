@@ -7,7 +7,11 @@ D'une fenêtre vide à une pièce sur le plateau, en six étapes.
 
 > **Jamais imprimé.** Le G-code est vérifié par le calcul (tests automatiques), pas sur une machine.
 
-1. **Décrivez votre imprimante.** La fenêtre s'ouvre toute seule la première fois. Le mieux : lire un fichier fait pour cette imprimante par le slicer que vous utilisez déjà. Voir [Décrire son imprimante](printer.md).
+La première fois, CeleauSlicer demande votre langue et si vous voulez son guide. **J'utilise CeleauSlicer pour la première fois** montre ces étapes dans la vraie fenêtre, sur votre pièce ou sur un cube de 20 mm. Il s'arrête quand vous voulez, et se relance avec **Visite guidée**, en haut de l'onglet Aide.
+
+![Le guide, dans la fenêtre](../../media/tour.png)
+
+1. **Décrivez votre imprimante.** Le guide ouvre la fenêtre ; sans lui, elle s'ouvre au démarrage, tant qu'il n'y a pas d'imprimante. Le mieux : lire un fichier fait pour cette imprimante par le slicer que vous utilisez déjà. Voir [Décrire son imprimante](printer.md).
 2. **Ajoutez une petite pièce** que vous connaissez bien : bouton **Ajouter des modèles**, ou déposez le fichier sur le plateau. Un cube de 20 mm est un bon choix.
 3. **Choisissez le filament** qui est vraiment sur la bobine, et le profil d'impression.
 4. **Tranchez** avec **Trancher** (`Ctrl+R`).

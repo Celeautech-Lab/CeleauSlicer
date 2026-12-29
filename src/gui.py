@@ -12,8 +12,8 @@ if _SRC not in sys.path:  # The interface modules use absolute imports.
 from plan import ExecutionPlan, PlanItem  # noqa: E402,F401  (public names kept from 1.x)
 
 
-def create_app(argv: list[str] | None = None):
-    """Create the QApplication, install the theme and return (app, window)."""
+def create_app(argv: list[str] | None = None, welcome: bool = False):
+    """Create the QApplication, install the theme and return (app, window). ``welcome``: on a computer never used, asks first."""
     from PySide6.QtCore import QCoreApplication
     from PySide6.QtGui import QIcon
     from PySide6.QtWidgets import QApplication
@@ -32,14 +32,20 @@ def create_app(argv: list[str] | None = None):
     QCoreApplication.setApplicationName(app_info.NAME)
     QCoreApplication.setOrganizationName(app_info.ORGANIZATION)
     QCoreApplication.setApplicationVersion(app_info.VERSION)
-    app.setWindowIcon(QIcon(str(resources.asset("icon", "app_icon.png"))))
+    icon = QIcon()
+    for name in ("app_icon.png", "app_icon_32.png", "app_icon_24.png", "app_icon_16.png"):       # drawn again for the small sizes
+        icon.addFile(str(resources.asset("icon", name)))
+    app.setWindowIcon(icon)
     theme.install(app)
     i18n.set_language(settings.load_language())
     i18n.install()
 
+    from ui import welcome as first
+    answer = first.ask() if welcome and first.wanted() else ""
     from ui.main_window import MainWindow
-
-    return app, MainWindow()
+    window = MainWindow()
+    window.guided = answer == first.FIRST
+    return app, window
 
 
 def wait_for(kept: Path, most: float = 60.0) -> None:
@@ -72,12 +78,14 @@ def run_gui(paths=None):
 
     import plugins
     plugins.begin()                             # before the features are read
-    app, window = create_app()
+    app, window = create_app(welcome=not paths)
     window.show()
     if not window.reopen():
         window.offer_recovery()
     QTimer.singleShot(0, plugins.ready)
-    if not window.ws.has_printer:
+    if window.guided:
+        window.tour.start()                     # its first step is the printer
+    elif not window.ws.has_printer:
         window.need_printer()
     if paths:
         window.open_paths([p.resolve() for p in paths])

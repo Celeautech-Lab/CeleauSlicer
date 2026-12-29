@@ -64,6 +64,18 @@ def euler(rx, ry, rz) -> np.ndarray:
     return z @ y @ x
 
 
+def angles(m) -> list[float]:
+    """The three angles, in degrees, whose ``euler`` gives this rotation."""
+    m = np.asarray(m, float)
+    flat = math.hypot(m[0, 0], m[1, 0])
+    b = math.atan2(-m[2, 0], flat)
+    if flat > 1e-7:
+        a, c = math.atan2(m[2, 1], m[2, 2]), math.atan2(m[1, 0], m[0, 0])
+    else:                                       # looking along X: only the sum of the two others counts
+        a, c = 0.0, math.atan2(-m[0, 1], m[1, 1])
+    return [round(math.degrees(v), 6) + 0.0 for v in (a, b, c)]
+
+
 def rotation_between(a, b) -> np.ndarray:
     """Rotation that brings the unit vector a onto b."""
     a, b = np.asarray(a, float), np.asarray(b, float)
@@ -735,6 +747,16 @@ class Project:
         r = rotation_between(np.asarray(normal, float) / np.linalg.norm(normal), [0, 0, -1])
         total = r @ euler(*item.rotation) @ np.asarray(item.base, float)
         item.base, item.rotation = total.tolist(), [0.0, 0.0, 0.0]
+
+    @staticmethod
+    def turn(item: Item, axis: int, degrees: float) -> None:
+        """Turns around an axis of the bed, whatever was turned before."""
+        if axis == 2:
+            item.rotation[2] = round((item.rotation[2] + degrees + 180) % 360 - 180, 6)
+            return
+        step = [0.0, 0.0, 0.0]
+        step[axis] = degrees
+        item.rotation = angles(euler(*step) @ euler(*item.rotation))
 
     def auto_orient(self, item: Item, threshold: float = 40.0) -> None:
         """Chooses the face to lay down: least overhang, then most contact, then lowest."""

@@ -2,15 +2,20 @@ name: Build
 
 # On a public repository, where it is free, every push runs the tests. On a private
 # one a push runs nothing: run them before pushing (python -m unittest discover -s tests).
-# The desktop builds only run for a tag v* or by hand (Actions > Build > Run workflow).
-# They fill a DRAFT release: nothing is published. Every job has a time limit: one that
+# The desktop builds only run by hand (Actions > Build > Run workflow). They fill a
+# DRAFT release: nothing is published, and a published release is never touched.
+# Publishing the draft makes the tag, which builds nothing again. Every job has a time limit: one that
 # hangs would otherwise use up to six hours of the monthly allowance.
 on:
   push:
     branches: ['**']
-    tags: ['v*']
   pull_request:
   workflow_dispatch:
+    inputs:
+      macos:
+        description: 'Also build for macOS (Apple Silicon), never tried'
+        type: boolean
+        default: false
 
 # Least privilege: read-only token everywhere; only the jobs that fill the draft
 # release get write access. No repository secrets are used by this workflow.
@@ -24,13 +29,13 @@ concurrency:
 
 env:
   PYTHON_VERSION: '3.12'
-  # A tag gives its name; a manual run fills the draft of the version in progress.
-  TAG: ${{ startsWith(github.ref, 'refs/tags/v') && github.ref_name || 'v1.0.0' }}
+  # The version in progress: the one of src/app_info.py.
+  TAG: v1.1.0
 
 jobs:
   checks:
     name: Tests
-    if: ${{ github.event_name != 'push' || !github.event.repository.private || startsWith(github.ref, 'refs/tags/v') }}
+    if: ${{ github.event_name != 'push' || !github.event.repository.private }}
     timeout-minutes: 30
     runs-on: ubuntu-latest
     steps:
@@ -58,18 +63,24 @@ jobs:
   draft:
     name: Draft release
     needs: checks
-    if: github.event_name == 'workflow_dispatch' || startsWith(github.ref, 'refs/tags/v')
+    if: github.event_name == 'workflow_dispatch'
     timeout-minutes: 5
     runs-on: ubuntu-latest
     permissions:
       contents: write
     steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
       # Never published by the workflow: review the draft, then publish it by hand.
       - env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release view "$TAG" --repo "$GITHUB_REPOSITORY" || gh release create "$TAG" --draft --prerelease \
-            --title "CeleauSlicer $TAG" --notes "Not tested on a printer yet." --repo "$GITHUB_REPOSITORY"
+          state=$(gh release view "$TAG" --repo "$GITHUB_REPOSITORY" --json isDraft --jq .isDraft || echo none)
+          if [ "$state" = false ]; then echo "::error::$TAG is already published: change the version first"; exit 1; fi
+          if [ "$state" = none ]; then
+            gh release create "$TAG" --draft --title "CeleauSlicer $TAG" --notes-file .github/release-notes.md --repo "$GITHUB_REPOSITORY"
+          fi
 
   build:
     name: Build ${{ matrix.label }}
@@ -81,10 +92,10 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        # By hand: Windows and Linux. A tag adds macOS (ten times the minutes).
+        # Windows and Linux; macOS when it is asked for (ten times the minutes).
         # Linux on the oldest supported runner: the binary needs at least its glibc.
         include: >-
-          ${{ fromJSON(startsWith(github.ref, 'refs/tags/v')
+          ${{ fromJSON(inputs.macos
           && '[{"os":"windows-latest","label":"Windows (x64)","asset":"CeleauSlicer-Windows-x64.zip"},{"os":"ubuntu-24.04","label":"Linux (x64)","asset":"CeleauSlicer-Linux-x64.tar.gz"},{"os":"macos-latest","label":"macOS (Apple Silicon)","asset":"CeleauSlicer-macOS-AppleSilicon.zip"}]'
           || '[{"os":"windows-latest","label":"Windows (x64)","asset":"CeleauSlicer-Windows-x64.zip"},{"os":"ubuntu-24.04","label":"Linux (x64)","asset":"CeleauSlicer-Linux-x64.tar.gz"}]') }}
     steps:

@@ -1,5 +1,18 @@
 # Changelog
 
+## 1.1.0 — not released yet
+
+Easier to find one's way. Nothing changed in the G-code.
+
+- **Its own icon:** the CeleauTech mark being printed. It is no longer the one of our other applications.
+- **First opening:** choice of the language, of a simple or complete interface, and a guide in the real window, from the printer to the file to print. It can be started again from the Help tab.
+- **Turn and resize a part with the mouse:** rings and corners around the selected part, with the angle or the size written beside the mouse.
+- **What you are changing is said:** the whole series, a plate, or a part by its name, with a button to go from one to the other. A click beside the parts goes back to the settings of everything.
+- **Favorites:** a first tab with the settings that change most often, and a star on each setting to put yours there.
+- **More room for the settings** on small screens: printer, filament and profile fold on one line.
+- **Names under the icons of the menu**, and only the tools that can be used now.
+- **Corrected:** a turn of 90° around X or Y from the menu now follows the bed even on a part turned before; “RepRap (Duet)” was cut in the description of the printer; the buttons of the simple mode overlapped on a small screen.
+
 ## 1.0.0 — 28 December 2026
 
 First public version. **No part has been printed with it yet**, and the connections were only tried on simulated printers.

@@ -1,4 +1,4 @@
-<!-- words: niveau hériter série plateau objet chercher avancé modifié -->
+<!-- words: favori favoris étoile niveau hériter série plateau objet chercher avancé modifié -->
 [Documentation](index.md) › Préparer un plateau
 
 # Où s'applique un réglage
@@ -9,11 +9,20 @@ Le même réglage peut être donné à toute la série, à un plateau, ou à un 
 
 | Niveau | Il s'applique à |
 | --- | --- |
-| **Série** | tout : la place habituelle |
+| **Série**, ou **Tout** quand les pages de la série sont éteintes | tout : la place habituelle |
 | **Plateau** | ce plateau seulement |
 | **Objet** | les objets sélectionnés, pour les réglages qui ont un sens pour un objet |
 
+La ligne sous ces trois boutons dit ce que vous modifiez : toute la série, un plateau, ou une pièce par son nom. **Cette pièce seule** et **Tout modifier** passent de l'un à l'autre. Un clic sur une pièce dans la vue ouvre ses propres réglages ; un clic à côté revient à ceux de tout.
+
 Le niveau le plus précis gagne : objet, puis plateau, puis série. Une valeur changée à un niveau est en gras, et sa flèche ramène celle dont elle hérite.
+
+## Favoris
+
+Le premier onglet contient les réglages qui changent le plus souvent. Il commence avec neuf d'entre eux : hauteur de couche, couture, parois, couches du dessus et du dessous, densité et motif de remplissage, supports, bordure.
+
+- Pour en ajouter un, placez la souris dessus dans un autre onglet et cliquez sur l'étoile qui apparaît devant son nom ; cliquez encore pour l'enlever. Un clic droit sur la ligne fait pareil.
+- Les favoris sont les mêmes pour tous les plateaux et tous les objets, et restent sur cet ordinateur.
 
 ## Trouver un réglage
 

@@ -248,6 +248,7 @@ BOOL_OPTIONS = {
     "traceability": True,       # comment block with version, options, file hashes
     "engineer_mode": False,     # materials, tests and history
     "simple_mode": False,       # one question for each part, instead of the settings
+    "welcomed": False,          # the first window was answered
     "series_mode": False,       # pages of the series; most printers do not take their parts off by themselves
     "split_enabled": False,     # split the output into several files
 }
@@ -276,7 +277,8 @@ def _number(value) -> bool:
 def load_options() -> dict:
     data = _read(settings_path())
     out = {**BOOL_OPTIONS, **{k: None for k in NUMBER_OPTIONS}}
-    if "transitions" in data or _first_string([settings_path(), *_legacy_paths()], "transition_gcode") is not None:
+    old = [p for p in _legacy_paths() if p not in _bundled_default_paths()]        # run from its source, the default that comes with it is not a choice
+    if "transitions" in data or _first_string([settings_path(), *old], "transition_gcode") is not None:
         out["series_mode"] = True               # series were already made on this computer
     for key in BOOL_OPTIONS:
         if isinstance(data.get(key), bool):
@@ -328,6 +330,30 @@ def load_language() -> str:
 
 def save_language(language: str) -> None:
     _write({"language": language})
+
+
+# ----------------------------------------------------------------------------
+# Panel of the settings
+# ----------------------------------------------------------------------------
+
+def load_favorites() -> list[str] | None:
+    """Keys of the settings with a star; None until one was changed."""
+    raw = _read(settings_path()).get("favorites")
+    return [k for k in raw if isinstance(k, str)] if isinstance(raw, list) else None
+
+
+def save_favorites(keys: list[str]) -> None:
+    _write({"favorites": list(keys)})
+
+
+def load_folded() -> bool | None:
+    """Profiles on one line; None: according to the height of the window."""
+    raw = _read(settings_path()).get("profiles_folded")
+    return raw if isinstance(raw, bool) else None
+
+
+def save_folded(on: bool) -> None:
+    _write({"profiles_folded": bool(on)})
 
 
 # ----------------------------------------------------------------------------

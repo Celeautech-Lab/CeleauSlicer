@@ -8,7 +8,7 @@ from __future__ import annotations
 
 NAME = "CeleauSlicer"
 ORGANIZATION = "CeleauTech"
-VERSION = "1.0.0"
+VERSION = "1.1.0"
 
 LICENSE = "PolyForm Noncommercial License 1.0.0"
 LICENSE_URL = "https://polyformproject.org/licenses/noncommercial/1.0.0"

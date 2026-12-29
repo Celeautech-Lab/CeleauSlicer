@@ -28,11 +28,21 @@ Ses pages, la souris, le clavier, et comment obtenir de l'aide partout.
 - Là où il n'y a pas la place, laissez la souris sur un bouton, une ligne de menu ou le nom d'un réglage : un cadre dit ce qu'il fait. **`Ctrl` + clic** ouvre sa page.
 - `F1` ouvre la page de ce qui est sous la souris.
 
+## Outils de la vue
+
+La colonne à gauche de la vue ne montre que ce qui peut servir maintenant : le pinceau et les volumes dès qu'il y a une pièce, et les outils d'une pièce (orienter, poser sur une face, tourner, miroir, copier, supprimer) dès qu'une pièce est sélectionnée.
+
+## Imprimante, filament et profil
+
+Dans une fenêtre peu haute, ils tiennent sur une seule ligne en haut du panneau : cliquez dessus pour les ouvrir ou les fermer. Le choix est retenu.
+
 ## Souris, dans la vue 3D
 
 | | |
 | --- | --- |
 | Bouton gauche sur un objet | le sélectionner, le déplacer |
+| Un anneau autour de lui | le tourner : `Maj` pour les dixièmes de degré |
+| Un carré à son coin | changer sa taille : `Maj` pour n'importe quelle taille |
 | Bouton gauche dans le vide | tourner la vue |
 | Bouton droit ou du milieu | déplacer la vue |
 | Molette | zoom |
@@ -48,6 +58,7 @@ Ses pages, la souris, le clavier, et comment obtenir de l'aide partout.
 | `Ctrl+Z`, `Ctrl+Y` | annuler, rétablir |
 | `Ctrl+A`, `Ctrl+D`, `Suppr` | tout sélectionner, ajouter une copie, supprimer |
 | `Ctrl+Maj+C`, `Ctrl+Maj+V` | copier, coller les réglages |
+| `Échap` | quitter un outil, abandonner une rotation ou une taille, ne rien sélectionner |
 | `A`, `F`, `P`, `0` | ranger, poser sur une face, peindre, tout le plateau |
 | `1`, `2`, `3`, `4` | vue de dessus, de face, de droite, d'angle |
 | `Ctrl+R`, `Ctrl+G` | trancher, générer la série |

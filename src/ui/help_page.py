@@ -324,13 +324,19 @@ def html_free(text: str) -> str:
 
 class HelpPage(QWidget):
     message = Signal(str)
+    tour_wanted = Signal()
 
     def __init__(self):
         super().__init__()
         root = QVBoxLayout(self)
         root.setContentsMargins(0, 0, 0, 0)
         root.setSpacing(0)
-        root.addWidget(AppBar("Help"))
+        bar = AppBar("Help")
+        self.tour_btn = Button("Guided tour", "star", "outlined")
+        self.tour_btn.setToolTip("Shows the way in the window, from the printer to the file to print")
+        self.tour_btn.clicked.connect(self.tour_wanted)
+        bar.actions.addWidget(self.tour_btn)
+        root.addWidget(bar)
         self.view = HelpView()
         root.addWidget(self.view, 1)
 

@@ -46,6 +46,7 @@ ASSETS = ROOT / "assets"
 LICENSES = ASSETS / "licenses"
 LICENSE = ROOT / "LICENSE"
 APP_ICON = ASSETS / "icon" / "app_icon.png"
+WINDOWS_ICON = ASSETS / "icon" / "app_icon.ico"          # the small sizes have their own drawing
 DIST = ROOT / "dist"
 BUILD = ROOT / "build"
 APP_NAME = "CeleauSlicer"
@@ -115,7 +116,7 @@ def _zip_folder(folder: Path, archive: Path) -> None:
 
 
 def build(asset: str) -> Path:
-    for required in (ENTRY_POINT, SETTINGS, APP_ICON, LICENSE, LICENSES / "THIRD_PARTY_NOTICES.txt"):
+    for required in (ENTRY_POINT, SETTINGS, APP_ICON, WINDOWS_ICON, LICENSE, LICENSES / "THIRD_PARTY_NOTICES.txt"):
         if not required.is_file():
             raise FileNotFoundError(f"Missing file: {required}")
 
@@ -144,7 +145,7 @@ def build(asset: str) -> Path:
         "--exclude-module", "tkinter",
     ]
     if is_windows or is_macos:
-        command += ["--icon", str(APP_ICON)]  # Converted by Pillow.
+        command += ["--icon", str(WINDOWS_ICON if is_windows else APP_ICON)]  # The PNG is converted by Pillow.
     if is_macos:
         command += ["--osx-bundle-identifier", BUNDLE_ID]
     command.append(str(ENTRY_POINT))
@@ -168,8 +169,7 @@ def build(asset: str) -> Path:
     _check_content(executable, folder)
     _copy_notices(folder)
     if is_windows:
-        from PIL import Image
-        Image.open(APP_ICON).save(DIST / "setup.ico", sizes=[(s, s) for s in (16, 32, 48, 256)])
+        shutil.copyfile(WINDOWS_ICON, DIST / "setup.ico")
     if asset.endswith(".zip"):
         _zip_folder(folder, archive)
     else:

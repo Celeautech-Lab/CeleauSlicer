@@ -16,6 +16,12 @@ Pour un fichier STEP ou 3MF avec plusieurs solides, le logiciel demande si c'est
 ## Placer
 
 - Déplacez une pièce sur le plateau, ou tapez sa position, sa rotation, sa taille et son échelle dans l'onglet **Objet**.
+- **Tournez-la à la souris.** Trois anneaux entourent la pièce sélectionnée : bleu autour de la hauteur, rouge de gauche à droite, vert d'avant en arrière. Ce sont les directions du plateau, quoi qui ait été tourné avant. L'angle avance degré par degré et accroche tous les 45° ; `Maj` le libère. Ce qui devient trop penché pour s'imprimer sans support devient orange pendant que vous tournez.
+- **Changez sa taille à la souris.** Tirez un carré à un coin du dessus : les proportions restent, et le plus long côté avance millimètre par millimètre (`Maj` : n'importe quelle taille).
+- Rien ne change avant que le bouton soit relâché ; `Échap` abandonne, `Ctrl+Z` revient en arrière.
+
+![Une pièce et ses anneaux](../../media/rings.png)
+
 - **Poser sur une face** (`F`) : cliquez sur la face qui va sur le plateau. **Orienter automatiquement** cherche le côté qui laisse le moins dans le vide.
 - **Ranger** (`A`) place tout. Quand le plateau est plein, le reste va sur de nouveaux plateaux.
 - **Les copies** partagent les réglages de leur objet.

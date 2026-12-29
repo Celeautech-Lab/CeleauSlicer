@@ -93,6 +93,7 @@ class SimplePanel(QWidget):
         area.setWidgetResizable(True)
         area.setHorizontalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAlwaysOff)
         area.setWidget(inner)
+        area.setMinimumHeight(110)
         col.addWidget(area, 1)
         ws.changed.connect(self._changed)
         ws.plate_changed.connect(self._changed)
