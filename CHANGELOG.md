@@ -1,11 +1,12 @@
 # Changelog
 
-## 1.2.0 — 29 December 2026
+## 1.2.0 — 30 December 2026
 
 Nothing changed in the G-code.
 
 - **New versions:** if you say yes, CeleauSlicer looks once a day for a newer version and says it at the top of the window. It installs nothing, and sends nothing about you or your parts. Settings → About to change your mind or to look now.
 - **macOS**, for Macs with an Apple chip. Only tried by automatic tests: tell us how it goes.
+- **Linux:** the package carried two libraries under the GPL that Python can use, GNU readline and GDBM. CeleauSlicer never used them, and they are gone. GTK and GLib are no longer carried either: the window to open a file is the one of Qt. The licenses of all that is carried are in the folder `licenses`.
 - **Windows:** the installer only. The `.zip` did the same with less: no `.celeau` files opened by a double-click, no update.
 
 ## 1.1.0 — 29 December 2026

@@ -39,6 +39,22 @@ class LicenseTest(unittest.TestCase):
         python = re.search(r"PYTHON_VERSION: '([\d.]+)'", workflow).group(1)
         self.assertIn(f"Python {python}", notices)
 
+    def test_nothing_under_the_gpl_can_be_carried(self):
+        import tempfile
+        sys.path.insert(0, str(ROOT))
+        import build_exe
+        self.assertFalse({"readline", "dbm.gnu", "dbm.ndbm"} & set(build_exe.standard_modules()))
+        with tempfile.TemporaryDirectory() as tmp:
+            for name in ("libQt6Core.so.6", "libpng16.so.16", "History.txt"):
+                (Path(tmp) / name).write_bytes(b"")
+            build_exe._forbid_gpl(Path(tmp))
+            for name in ("libreadline.so.8", "libgdbm.so.6", "libjbig.so.2.1", "readline.cpython-312-x86_64-linux-gnu.so"):
+                place = Path(tmp) / name
+                place.write_bytes(b"")
+                with self.assertRaises(RuntimeError, msg=name):
+                    build_exe._forbid_gpl(Path(tmp))
+                place.unlink()
+
     def test_license_and_contact_are_consistent(self):
         license_text = (ROOT / "LICENSE").read_text()
         self.assertIn("PolyForm Noncommercial License 1.0.0", license_text)

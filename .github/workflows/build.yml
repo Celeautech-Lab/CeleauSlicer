@@ -87,6 +87,8 @@ jobs:
           if [ "$state" = false ]; then echo "::error::$TAG is already published: change the version first"; exit 1; fi
           if [ "$state" = none ]; then
             gh release create "$TAG" --draft --target "$GITHUB_SHA" --title "CeleauSlicer $TAG" --notes-file .github/release-notes.md --repo "$GITHUB_REPOSITORY"
+          else
+            gh release edit "$TAG" --draft --target "$GITHUB_SHA" --notes-file .github/release-notes.md --repo "$GITHUB_REPOSITORY"      # the tag will be on what was built
           fi
 
   build:

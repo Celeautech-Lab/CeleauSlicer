@@ -74,6 +74,21 @@ def extras_modules() -> list[str]:
     return [f"extras.{p.stem}" for p in sorted((SRC / "extras").glob("*.py")) if p.stem != "__init__"]
 
 
+# Python can be linked to these libraries of the system, which are under the GPL: a program that carries them would have to be under the GPL too.
+GPL_MODULES = ("readline", "_gdbm", "_dbm", "dbm.gnu", "dbm.ndbm")
+GPL_LIBRARIES = re.compile(r"(lib)?(readline|history|gdbm|jbig|x26[45]|fftw|gsl|poppler|cgal|gmp|mpfr)", re.I)
+# Linux: libraries of the desktop under the LGPL, that the system has anyway. Theirs is used, and Qt draws its own windows to open a file.
+SYSTEM_ONLY = re.compile(r"lib(gtk|gdk|gdk_pixbuf|atk|atspi|pango|cairo|thai|fribidi|glib|gobject|gio|gmodule|gthread|systemd|gcrypt|gpg-error|mount|blkid|selinux|keyutils)[-_.\d]|libqgtk3\.so")
+# Linux: what is taken from the system and carried, with its license. A library that is not here stops the build.
+CARRIED = {
+    r"libX11(-xcb)?|libxcb(-[a-z-]+)?|libxkbcommon(-x11)?|libgbm|libexpat|libffi|libfontconfig|libcom_err|libbrotli(common|dec)": "MIT or similar",
+    r"libkrb5(support)?|libk5crypto|libgssapi_krb5": "MIT (Kerberos)", r"libncursesw|libpanelw|libtinfo": "MIT-X11 (ncurses)", r"libuuid|libzstd": "BSD-3-Clause",
+    r"libdbus-1": "AFL-2.1 (also offered under the GPL-2.0-or-later: the AFL is chosen)", r"libfreetype": "FreeType License (also offered under the GPL-2.0: the FTL is chosen)",
+    r"libcrypto|libssl": "Apache-2.0 (OpenSSL)", r"libgcc_s|libstdc\+\+": "GPL-3.0-or-later with the GCC Runtime Library Exception 3.1", r"libpng16": "libpng", r"libz": "zlib",
+    r"libbz2": "bzip2", r"liblzma": "public domain, 0BSD", r"libsqlite3": "public domain", r"libpython3\.\d+": "PSF-2.0", r"libceleau_engine": "CeleauSlicer",
+}
+
+
 def standard_modules() -> list[str]:
     """The whole standard library, for the plugins: PyInstaller only takes what the application imports itself."""
     out, leave = [], {"tkinter", "turtle", "turtledemo", "idlelib", "test", "lib2to3", "ensurepip", "venv", "antigravity", "this", "pydoc_data", "distutils", "msilib"}
@@ -81,9 +96,10 @@ def standard_modules() -> list[str]:
         spec = None if name.startswith("_") else importlib.util.find_spec(name)
         if spec is None:
             continue
-        out.append(name)
+        if name not in GPL_MODULES:
+            out.append(name)
         for place in spec.submodule_search_locations or []:
-            out += [m.name for m in pkgutil.walk_packages([place], f"{name}.", onerror=lambda _n: None) if not re.search(r"\.(tests?|__main__|idle_test)(\.|$)", m.name)]
+            out += [m.name for m in pkgutil.walk_packages([place], f"{name}.", onerror=lambda _n: None) if m.name not in GPL_MODULES and not re.search(r"\.(tests?|__main__|idle_test)(\.|$)", m.name)]
     return out
 
 
@@ -99,6 +115,50 @@ def _check_content(executable: Path, folder: Path) -> None:
     if missing:
         raise RuntimeError(f"missing from the build: {', '.join(missing)}")
     print(f"{len(extras_modules())} modules of src/extras and {len(qt)} of Qt found in the build")
+
+
+def _native(folder: Path) -> list[Path]:
+    return [p for p in folder.rglob("*") if p.is_file() and not p.is_symlink() and re.search(r"\.(so|dll|pyd|dylib)(\.|$)", p.name, re.I)]
+
+
+def _forbid_gpl(folder: Path) -> None:
+    bad = sorted({p.name for p in _native(folder) if GPL_LIBRARIES.match(p.name) and not (sys.platform == "darwin" and p.name.startswith("readline."))})     # libedit there
+    if bad:
+        raise RuntimeError(f"under the GPL, not to be carried: {', '.join(bad)}")
+
+
+def _system_libraries(folder: Path) -> None:
+    """Linux: leaves to the system what SYSTEM_ONLY names and what only served it, then writes the license of each one that stays."""
+    inside = folder / "_internal"
+    needed = {p: set(re.findall(r"NEEDED.*\[(.+)\]", subprocess.run(["readelf", "-d", str(p)], capture_output=True, text=True, check=True).stdout)) for p in _native(folder)}
+    leave = {p for p in needed if SYSTEM_ONLY.match(p.name)}
+    while more := {p for p in needed if p not in leave and p.parent == inside and not re.match("libceleau|libpython", p.name)
+                   and p.name not in set().union(*(v for q, v in needed.items() if q not in leave))}:
+        leave |= more
+    for path in leave:
+        path.unlink()
+    rows, unknown = [], []
+    for path in sorted(p for p in needed if p not in leave and p.parent == inside):
+        said = next((v for k, v in CARRIED.items() if re.match(rf"({k})\.so", path.name)), None)
+        rows.append(f"{path.name}: {said}")
+        if said is None:
+            unknown.append(path.name)
+    if unknown:
+        raise RuntimeError(f"no known license, see CARRIED: {', '.join(unknown)}")
+    target = folder / "licenses" / "linux"
+    target.mkdir(parents=True, exist_ok=True)
+    packages = set()
+    for path in (p for p in needed if p not in leave and p.parent == inside):
+        for place in ("/usr/lib/x86_64-linux-gnu", "/lib/x86_64-linux-gnu"):
+            found = subprocess.run(["dpkg", "-S", f"{place}/{path.name}"], capture_output=True, text=True).stdout
+            packages |= {line.split(":")[0] for line in found.splitlines() if ": " in line and not line.startswith("diversion")}
+    for package in sorted(packages):
+        notice = Path("/usr/share/doc") / package / "copyright"
+        if notice.is_file():
+            shutil.copyfile(notice, target / f"{package}.txt")
+    (target / "LIST.txt").write_text("Libraries of the build system (Ubuntu 24.04) carried in _internal, and the license under which each one is used.\n"
+                                     "Their source: https://packages.ubuntu.com/source/noble/ and https://launchpad.net/ubuntu/+source/\n\n" + "\n".join(rows) + "\n", encoding="utf-8")
+    print(f"{len(leave)} libraries left to the system, {len(rows)} carried, {len(packages)} notices")
 
 
 def _copy_notices(folder: Path) -> None:
@@ -173,7 +233,7 @@ def build(asset: str) -> Path:
         "--copy-metadata", "cadquery-ocp-novtk",         # the licenses of all that it carries
         "--hidden-import", "OpenGL.platform.egl",
         *(a for name in (*extras_modules(), *standard_modules()) for a in ("--hidden-import", name)),       # found by their place, never named
-        "--exclude-module", "tkinter",
+        *(a for name in ("tkinter", *GPL_MODULES) for a in ("--exclude-module", name)),
     ]
     if is_windows or is_macos:
         command += ["--icon", str(WINDOWS_ICON if is_windows else APP_ICON)]  # The PNG is converted by Pillow.
@@ -187,6 +247,7 @@ def build(asset: str) -> Path:
         app_bundle = DIST / f"{APP_NAME}.app"
         if not app_bundle.is_dir():
             raise FileNotFoundError(f"PyInstaller did not create {app_bundle}")
+        _forbid_gpl(app_bundle)
         _finish_app(app_bundle)                  # the license texts are inside it (--add-data above)
         _disk_image(app_bundle, archive)
         return archive
@@ -197,6 +258,9 @@ def build(asset: str) -> Path:
         raise FileNotFoundError(f"PyInstaller did not create {executable}")
     _check_content(executable, folder)
     _copy_notices(folder)
+    if not is_windows:
+        _system_libraries(folder)
+    _forbid_gpl(folder)
     if is_windows:
         shutil.copyfile(WINDOWS_ICON, DIST / "setup.ico")
         return folder
