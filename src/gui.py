@@ -108,13 +108,13 @@ def run_gui(paths=None):
     if not window.reopen():
         window.offer_recovery()
     QTimer.singleShot(0, plugins.ready)
+    window.versions.start(ask=not window.answered)           # before a window that waits for an answer
     if window.guided:
         window.tour.start()                     # its first step is the printer
     elif not window.ws.has_printer:
         window.need_printer()
     if paths:
         window.open_paths([p.resolve() for p in paths])
-    window.versions.start(ask=not window.answered)
     app.give(window)
     app.exec()
     if window.restarting:
@@ -123,6 +123,12 @@ def run_gui(paths=None):
 
         import resources
         os.environ.pop(plugins.WITHOUT, None)
+        if window.setup is not None:
+            import updates
+            from ui import i18n
+            os.environ.pop("CELEAUSLICER_TRY_PLUGIN", None)
+            if updates.install(window.setup, i18n.language):
+                return window.last_plan, window.last_output          # at once: the installer waits for the files
         os.environ["PYINSTALLER_RESET_ENVIRONMENT"] = "1"
         command = [sys.executable] if resources.is_frozen() else [sys.executable, str(Path(__file__).with_name("main.py"))]
         if QProcess.startDetached(command[0], command[1:]):

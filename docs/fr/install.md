@@ -31,9 +31,16 @@ Décompressez `CeleauSlicer-Linux-x64.tar.gz` et lancez `CeleauSlicer`. La vue 3
 
 ## Mettre à jour
 
-À sa deuxième ouverture, CeleauSlicer demande s'il peut surveiller les nouvelles versions. Si vous dites oui, il demande à GitHub, une fois par jour au plus, le numéro de la dernière, et affiche une ligne en haut de la fenêtre quand il y en a une plus récente. Il n'installe rien tout seul. Rien n'est envoyé sur vous ni sur vos pièces ; GitHub voit l'adresse Internet de votre ordinateur, comme n'importe quel site. Pour changer d'avis, ou regarder tout de suite : **Réglages** → **À propos**.
+À sa deuxième ouverture, CeleauSlicer demande s'il peut surveiller les nouvelles versions. Si vous dites oui, il demande à GitHub, une fois par jour au plus, le numéro de la dernière, et affiche une ligne en haut de la fenêtre quand il y en a une plus récente. Rien n'est envoyé sur vous ni sur vos pièces ; GitHub voit l'adresse Internet de votre ordinateur, comme n'importe quel site. Pour changer d'avis, ou regarder tout de suite : **Réglages** → **À propos**.
 
-Lancez ensuite le nouvel installateur par-dessus l'ancien, CeleauSlicer fermé ; sur un Mac, glissez le nouveau dans Applications et remplacez. Réglages et profils restent.
+Rien n'est téléchargé avant que vous le demandiez. Dans cette ligne :
+
+- **Windows : Télécharger et installer.** Une fois le fichier arrivé, **Installer maintenant** ferme CeleauSlicer pendant une minute environ, puis le rouvre avec votre série, enregistrée ou non. Si une impression est en cours, elle continue, mais CeleauSlicer ne la suit pas pendant cette minute.
+- **macOS et Linux : Télécharger.** Le fichier va dans vos téléchargements. Fermez CeleauSlicer, puis glissez le nouveau dans Applications et remplacez ; sous Linux, décompressez le nouveau à la place de l'ancien.
+
+Le fichier n'est gardé que si son SHA-256 est celui que GitHub donne. Cela repère un fichier abîmé ; cela ne remplace pas une signature, que l'installateur n'a pas encore.
+
+À la main, ou depuis une version d'avant la 1.3.0 : lancez le nouvel installateur par-dessus l'ancien, CeleauSlicer fermé. Réglages et profils restent toujours.
 
 Si Windows dit que le programme tourne alors que sa fenêtre est fermée, une application d'IA le garde ouvert : voir [Imprimer en discutant avec une IA](assistant.md).
 

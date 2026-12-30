@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.3.0 — 30 December 2026
+
+Nothing changed in the G-code.
+
+- **Updates in one click on Windows:** the line that announces a newer version now downloads it, checks it, and installs it when you say so. CeleauSlicer closes for about a minute, then opens again with your series.
+- **macOS and Linux:** the same button puts the file in your downloads, checked too. You replace the application yourself.
+- Nothing is downloaded before you ask. The file must have the SHA-256 that GitHub gives for it, otherwise it is deleted.
+
 ## 1.2.1 — 30 December 2026
 
 Nothing changed in the G-code. Found by using 1.2.0 on a real Windows computer:

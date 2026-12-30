@@ -22,9 +22,16 @@ Compression=lzma2
 SolidCompression=yes
 WizardStyle=modern
 SetupIconFile=..\dist\setup.ico
+; English, whatever Windows speaks. The application asks for its own language when it updates itself (/LANG=fr).
+LanguageDetectionMethod=none
+ShowLanguageDialog=no
 OutputDir=..\dist
 OutputBaseFilename=CeleauSlicer-Windows-x64-setup
 UninstallDisplayIcon={app}\CeleauSlicer.exe
+
+[Languages]
+Name: "en"; MessagesFile: "compiler:Default.isl"
+Name: "fr"; MessagesFile: "compiler:Languages\French.isl"
 
 [Tasks]
 Name: "desktopicon"; Description: "{cm:CreateDesktopIcon}"; Flags: unchecked
@@ -59,3 +66,11 @@ Root: HKA; Subkey: "Software\Classes\Applications\CeleauSlicer.exe\SupportedType
 
 [Run]
 Filename: "{app}\CeleauSlicer.exe"; Description: "{cm:LaunchProgram,CeleauSlicer}"; Flags: nowait postinstall skipifsilent
+; Asked by the application when it updates itself: see src/updates.py.
+Filename: "{app}\CeleauSlicer.exe"; Flags: nowait; Check: Relaunch
+
+[Code]
+function Relaunch: Boolean;
+begin
+  Result := ExpandConstant('{param:RELAUNCH|0}') = '1';
+end;

@@ -8,7 +8,7 @@ Un slicer pour imprimantes 3D FDM, pensé pour **l'impression en série** : on p
 
 Ni cloud, ni compte. Les seules connexions sont celles que vous ouvrez vers vos imprimantes, sur votre réseau local ; et, si vous dites oui, un coup d'œil par jour au numéro de la dernière version. Windows, macOS et Linux. Le logiciel démarre en anglais : le français se choisit dans Settings → Appearance → Language.
 
-> **État : 1.2.1. Aucune pièce n'a encore été imprimée avec.** Le G-code est vérifié par le calcul (volume, géométrie, vitesses, chocs avec ce qui est déjà imprimé), pas sur une machine. Commencez par une pièce simple, à côté de l'arrêt d'urgence. [Racontez-nous comment ça s'est passé](https://github.com/Celeautech-Lab/CeleauSlicer/issues/new/choose) : c'est ce dont le projet a le plus besoin.
+> **État : 1.3.0. Aucune pièce n'a encore été imprimée avec.** Le G-code est vérifié par le calcul (volume, géométrie, vitesses, chocs avec ce qui est déjà imprimé), pas sur une machine. Commencez par une pièce simple, à côté de l'arrêt d'urgence. [Racontez-nous comment ça s'est passé](https://github.com/Celeautech-Lab/CeleauSlicer/issues/new/choose) : c'est ce dont le projet a le plus besoin.
 
 ![La page Préparer](media/prepare.png)
 

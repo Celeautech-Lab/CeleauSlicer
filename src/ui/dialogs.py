@@ -171,6 +171,11 @@ def open_url(url: str) -> None:
     QDesktopServices.openUrl(QUrl(url))
 
 
+def open_file(path) -> None:
+    """With the program that the system chose for it; a folder in its file manager."""
+    QDesktopServices.openUrl(QUrl.fromLocalFile(str(path)))
+
+
 class ValidationReportDialog(Dialog):
     """Excluded G-code files and serie.csv problems."""
 

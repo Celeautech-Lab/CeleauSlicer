@@ -227,7 +227,7 @@ class MainWindow(QMainWindow):
         self._autosave.timeout.connect(self.autosave)
         self._autosave.start()
         looker = updates.Updates(self)
-        self.versions = NewVersions(self.notice, looker, self.settings_page.look.switch.setChecked)
+        self.versions = NewVersions(self.notice, looker, self.settings_page.look.switch.setChecked, self.install)
         self.settings_page.watch(looker)
         self.assistant = Assistant(self)
         card = AssistantCard(self.assistant)
@@ -240,7 +240,7 @@ class MainWindow(QMainWindow):
         self.ws.new()                            # with the transition of this computer
         self.planning_page.refresh()
         self._update_title()
-        self.restarting = False
+        self.restarting, self.setup = False, None
         failed = [e.info.title for e in plugins.ALL.values() if e.on and e.error]
         if plugins.SKIPPED == "failed":
             self.snackbar.show_message("The last start did not end: your plugins were left out. See the Plugins page")
@@ -388,14 +388,28 @@ class MainWindow(QMainWindow):
         """Where the open series waits between two starts."""
         return settings.user_config_dir() / f"restart{SUFFIX}"
 
-    def restart(self) -> None:
-        """Starts again with the plugins that were chosen. The open series comes back, saved or not."""
+    def install(self, setup: Path, version: str) -> bool:
+        """Closes for the installer of a newer version, which opens it again. See gui.run_gui()."""
+        self.setup = setup
+        try:
+            updates.installing(version)
+            if self.restart():
+                return True
+            updates.installing("")
+        except OSError as exc:
+            dialogs.error(self, "Settings not saved", str(exc))
+        self.setup = None
+        return False
+
+    def restart(self) -> bool:
+        """Starts again with the plugins that were chosen. The open series comes back, saved or not. False: it stays."""
         if any(s.state is not None and s.state.state in ("printing", "paused") for s in self.printer_page.sessions.values()) and dialogs.ask(
-                self, "A print is under way", "It goes on without the application, but nothing follows it for a few seconds: a pause or an end that comes then is not seen.",
+                self, "A print is under way", "It goes on without the application, but nothing follows it for about a minute: a pause or an end that comes then is not seen." if self.setup else
+                "It goes on without the application, but nothing follows it for a few seconds: a pause or an end that comes then is not seen.",
                 [("cancel", "Cancel", "outlined"), ("restart", "Restart", "filled")], "warning") != "restart":
-            return
+            return False
         if not self.transition_page._resolve_unsaved():
-            return
+            return False
         again = self.kept_series()
         try:
             again.parent.mkdir(parents=True, exist_ok=True)
@@ -404,11 +418,12 @@ class MainWindow(QMainWindow):
                                                                "lacks": [r[0] for r in [*self.ws.project.lacks, *self.ws.project.plugins(settings_only=True)]]}), encoding="utf-8")
         except (OSError, TypeError, ValueError) as exc:
             dialogs.error(self, "Not restarted", f"The open series could not be kept: {exc}")
-            return
+            return False
         self.restarting = True
         self.ws._saved = self.ws._state()[0]         # it is kept: no question about it
         if not self.close():
             self.restarting = False
+        return self.restarting
 
     def reopen(self) -> bool:
         """After restart(): the series as it was. False when the application starts normally."""
@@ -447,6 +462,7 @@ class MainWindow(QMainWindow):
             event.ignore()
             return
         self.assistant.close()
+        self.versions.download.cancel()
         self.ws.cancel()
         if self.lab_page is not None:
             self.lab_page.plans.stop()

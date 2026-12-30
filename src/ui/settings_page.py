@@ -247,8 +247,8 @@ class SettingsPage(QWidget):
             btn = Button(text, icon, "outlined")
             btn.clicked.connect(lambda _=False, s=slot: s())
             links.addWidget(btn)
-        self.look = SwitchRow("Look for new versions", "Once a day at most, asks GitHub for the number of the latest version. Nothing is sent about you or your parts, and nothing is installed: "
-                              "you are told, and you download it when you want.", bool(updates.allowed()))
+        self.look = SwitchRow("Look for new versions", "Once a day at most, asks GitHub for the number of the latest version. Nothing is sent about you or your parts. "
+                              "You are told, and nothing is downloaded or installed before you ask.", bool(updates.allowed()))
         self.look.switch.toggled.connect(self._save_look)
         about.body.addWidget(self.look)
         line = QHBoxLayout()

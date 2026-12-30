@@ -31,9 +31,16 @@ Extract `CeleauSlicer-Linux-x64.tar.gz` and run `CeleauSlicer`. The 3D view need
 
 ## Update
 
-At its second opening, CeleauSlicer asks whether it may look for new versions. If you say yes, it asks GitHub once a day at most for the number of the latest one, and shows a line at the top of the window when there is a newer one. It installs nothing by itself. Nothing is sent about you or your parts; GitHub sees the Internet address of your computer, as any site does. To change your mind, or to look now: **Settings** → **About**.
+At its second opening, CeleauSlicer asks whether it may look for new versions. If you say yes, it asks GitHub once a day at most for the number of the latest one, and shows a line at the top of the window when there is a newer one. Nothing is sent about you or your parts; GitHub sees the Internet address of your computer, as any site does. To change your mind, or to look now: **Settings** → **About**.
 
-Then run the newer installer over the old one, with CeleauSlicer closed; on a Mac, drag the new one to Applications and replace. Your settings and your profiles stay.
+Nothing is downloaded before you ask. In that line:
+
+- **Windows: Download and install.** Once the file is there, **Install now** closes CeleauSlicer for about a minute, then opens it again with your series, saved or not. If a print is under way, it goes on, but CeleauSlicer does not follow it during that minute.
+- **macOS and Linux: Download.** The file goes to your downloads. Close CeleauSlicer, then drag the new one to Applications and replace; on Linux, extract the new one in place of the old one.
+
+The file is only kept if its SHA-256 is the one that GitHub gives for it. That finds a damaged file; it does not replace a signature, which the installer does not have yet.
+
+By hand, or from a version before 1.3.0: run the newer installer over the old one, with CeleauSlicer closed. Your settings and your profiles always stay.
 
 If Windows says that the program is running although its window is closed, an AI application is holding it: see [Print by talking to an AI](assistant.md).
 
