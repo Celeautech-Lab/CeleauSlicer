@@ -81,6 +81,16 @@ class Bubble(QFrame):
         row.addWidget(self.next)
         col.addLayout(row)
 
+    def keyPressEvent(self, event) -> None:  # noqa: N802
+        """Enter presses the button that has the keyboard: outside a dialog, Qt only does it for Space."""
+        if event.key() in (Qt.Key.Key_Return, Qt.Key.Key_Enter):
+            next((b for b in (self.action, self.stop, self.back) if b.hasFocus()), self.next).click()
+            return
+        if event.key() == Qt.Key.Key_Escape:
+            self.stop.click()
+            return
+        super().keyPressEvent(event)
+
 
 class Tour(QObject):
     def __init__(self, window):
@@ -188,6 +198,7 @@ class Tour(QObject):
         b.back.setVisible(self.at > 0)
         b.stop.setVisible(not last)
         b.next.setText("Finish" if last else "Next")
+        b.next.setFocus()                        # Enter goes on, see Bubble
         self._look()
 
     def _show_page(self, s: Step) -> None:
@@ -211,6 +222,10 @@ class Tour(QObject):
         s, b = self.steps[self.at], self.bubble
         if s.done is not None and not self._begun_done and s.done():
             self.go(self.at + 1)
+            return
+        layers = next(i for i, x in enumerate(self.steps) if x.page is self.w.preview_page)
+        if self.at < layers and self.w.stack.currentWidget() is self.w.preview_page and self.w.ws.project.is_current(self.w.ws.plate):
+            self.go(layers)                      # sliced without waiting for the guide, or sliced before
             return
         here = self.w.stack.currentWidget() is s.page
         lit = [x for x in s.target() if x.isVisible()] if here else []

@@ -8,7 +8,7 @@ A slicer for FDM 3D printers, made for **printing in series**: prepare plates, s
 
 No cloud and no account. The only connections are the ones that you open to your own printers, on your local network; and, if you say yes, a look once a day at the number of the latest version. Windows, macOS and Linux, in English or French.
 
-> **Status: 1.2.0. No part has been printed with it yet.** The G-code is checked by calculation (volume, geometry, speeds, collisions with what is printed), not on a machine. Print a simple part first, and stay beside the emergency stop. [Tell us how it went](https://github.com/Celeautech-Lab/CeleauSlicer/issues/new/choose): it is what this project needs most.
+> **Status: 1.2.1. No part has been printed with it yet.** The G-code is checked by calculation (volume, geometry, speeds, collisions with what is printed), not on a machine. Print a simple part first, and stay beside the emergency stop. [Tell us how it went](https://github.com/Celeautech-Lab/CeleauSlicer/issues/new/choose): it is what this project needs most.
 
 ![The Prepare page](media/prepare.png)
 

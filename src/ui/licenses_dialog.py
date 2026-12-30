@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from PySide6.QtWidgets import QButtonGroup, QHBoxLayout, QPlainTextEdit, QWidget
+from PySide6.QtWidgets import QButtonGroup, QGridLayout, QPlainTextEdit, QWidget
 
 import resources
 from ui import theme
@@ -21,6 +21,7 @@ DOCUMENTS = [
     ("PyOpenGL", ("licenses", "PyOpenGL.txt")),
     ("Python (PSF)", ("licenses", "Python-PSF-2.0.txt")),
 ]
+PER_LINE = 4
 
 
 def read_document(parts) -> str:
@@ -38,8 +39,8 @@ class LicensesDialog(Dialog):
         self.body.addWidget(label(
             "CeleauSlicer is under the PolyForm Noncommercial License 1.0.0. "
             "The libraries it bundles keep their own licenses.", "Muted", wrap=True))
-        row = QHBoxLayout()
-        row.setSpacing(8)
+        rows = QGridLayout()                     # ten names do not fit in one line
+        rows.setSpacing(8)
         group = QButtonGroup(self)
         group.setExclusive(True)
         self.text = QPlainTextEdit()
@@ -52,12 +53,11 @@ class LicensesDialog(Dialog):
             chip = Chip(title)
             chip.clicked.connect(lambda _=False, p=parts: self.show_document(p))
             group.addButton(chip)
-            row.addWidget(chip)
+            rows.addWidget(chip, i // PER_LINE, i % PER_LINE)
             self.chips[title] = chip
             if i == 0:
                 chip.setChecked(True)
-        row.addStretch(1)
-        self.body.addLayout(row)
+        self.body.addLayout(rows)
         self.body.addWidget(self.text, 1)
         self.add_button("ok", "Close", "filled", default=True)
         self.show_document(DOCUMENTS[0][1])

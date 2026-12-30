@@ -306,6 +306,58 @@ if WindowCase is not None:
             self.assertEqual(last, "You know the essentials")
             self.assertIsNone(tour.bubble)
 
+        def test_guide_with_the_keyboard_and_with_a_user_who_goes_ahead(self):
+            from PySide6.QtCore import Qt
+            from PySide6.QtTest import QTest
+            tour = self.w.tour
+            tour.start()
+            tour.add_cube()
+            for at in (1, 2):
+                QTest.keyClick(tour.bubble.next, Qt.Key.Key_Return)
+                self.assertEqual(tour.at, at)
+            self.w.slice_current()                               # four steps too early
+            self.wait(lambda: tour.bubble.title.text() == "Read the layers")
+            tour.bubble.back.click()
+            self.assertEqual((tour.bubble.title.text(), self.w.stack.currentWidget()), ("Slice", self.page))
+            tour._look()
+            self.assertEqual(tour.bubble.title.text(), "Slice")  # back is back
+            self.w.slice_current()                               # already sliced: only the page changes
+            tour._look()
+            self.assertEqual(tour.bubble.title.text(), "Read the layers")
+            QTest.keyClick(tour.bubble.next, Qt.Key.Key_Escape)
+            self.assertFalse(tour.running)
+
+        def test_the_settings_of_an_object_have_room(self):
+            from unittest import mock
+            with mock.patch.object(self.page, "height", return_value=902):       # the window as it opens on Windows
+                for level, open_ in (("series", True), ("object", False), ("plate", True)):
+                    self.page.show_level(level)
+                    self.assertEqual(self.page.fold.isChecked(), open_, level)
+
+        def test_names_of_the_licenses_are_not_cut(self):
+            from ui.licenses_dialog import LicensesDialog
+            dialog = LicensesDialog(self.w)
+            dialog.show()
+            for title, chip in dialog.chips.items():
+                self.assertGreaterEqual(chip.width(), chip.sizeHint().width(), title)
+            dialog.close()
+
+        def test_star_shows_from_the_name_of_the_setting(self):
+            from unittest import mock
+            from PySide6.QtCore import QEvent, QPoint
+            from ui import settings_panel
+            panel = self.page._editor()
+            star = panel.stars["layer_height"]
+            line = star.parentWidget()
+            with mock.patch.object(settings_panel.QCursor, "pos", return_value=line.mapToGlobal(QPoint(40, 5))):
+                panel.eventFilter(line, QEvent(QEvent.Type.Enter))
+                panel.eventFilter(line, QEvent(QEvent.Type.Leave))       # the frame of the help came over the line
+                panel._still_near()
+                self.assertTrue(star.near)
+            with mock.patch.object(settings_panel.QCursor, "pos", return_value=line.mapToGlobal(QPoint(40, 500))):
+                panel._still_near()
+            self.assertFalse(star.near)
+
         def test_guide_shows_what_is_there(self):
             tour = self.w.tour
             for level, series, wanted in (("simple", False, "What is this part for?"), ("complete", True, "Several parts in a row")):

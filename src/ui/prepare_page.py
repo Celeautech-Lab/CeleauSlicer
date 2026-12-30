@@ -46,7 +46,7 @@ SCOPE_TITLES = {PRINTER: "Printer", FILAMENT: "Filament", PROCESS: "Process"}
 
 #: tools of the view, by what they need: nothing, a part on the plate, a selection
 TOOLS = (("add", "arrange", "fit", "bench"), ("paint", "volume"), ("orient", "flat", "rotate", "mirror", "copy", "trash"))
-TALL = 900                            # px: under this height, the profiles take one line
+TALL, TALLER = 900, 1150               # px: under this height, the profiles take one line; an object has its own fields besides
 
 
 class Fold(QPushButton):
@@ -488,9 +488,12 @@ class PreparePage(QWidget):
         self.fold.setChecked(True)
         self.profiles_box.show()
 
+    def _tall(self) -> int:
+        return TALLER if self.level == "object" and not self.simple.on else TALL
+
     def _show_fold(self) -> None:
         ws, chosen = self.ws, settings.load_folded()
-        closed = ws.has_printer and (self.height() < TALL if chosen is None else chosen)
+        closed = ws.has_printer and (self.height() < self._tall() if chosen is None else chosen)
         self.fold.setEnabled(ws.has_printer)     # nothing is hidden before there is a printer
         self.fold.setChecked(not closed)
         self.profiles_box.setVisible(not closed)
@@ -503,7 +506,7 @@ class PreparePage(QWidget):
 
     def resizeEvent(self, event) -> None:  # noqa: N802
         super().resizeEvent(event)
-        if (event.size().height() < TALL) != (event.oldSize().height() < TALL):
+        if (event.size().height() < self._tall()) != (event.oldSize().height() < self._tall()):
             self._show_fold()
 
     def _build_object_page(self) -> QWidget:
@@ -699,6 +702,7 @@ class PreparePage(QWidget):
         for key, bar in self.bars.items():
             bar.setVisible(level == key and not self.simple.on)
         self.stack.setCurrentWidget(self._object_page if level == "object" else self._editor())
+        self._show_fold()
         self._fill_editor()
 
     def edit_scope(self, scope: str, slot: int = 0) -> None:

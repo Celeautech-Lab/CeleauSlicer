@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.2.1 — 30 December 2026
+
+Nothing changed in the G-code. Found by using 1.2.0 on a real Windows computer:
+
+- The names of the buttons in Settings → About → Licenses were cut.
+- The settings of one object had almost no room under its sizes: the printer and the filament take one line there.
+- The star that adds a setting to the favorites also shows from the name of the setting.
+- The guide follows you if you slice before it asks. Enter goes to the next step, Escape stops it.
+
 ## 1.2.0 — 30 December 2026
 
 Nothing changed in the G-code.

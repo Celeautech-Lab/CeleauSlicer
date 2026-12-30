@@ -5,8 +5,8 @@ from __future__ import annotations
 import math
 import weakref
 
-from PySide6.QtCore import QEvent, QObject, QPointF, Qt, Signal
-from PySide6.QtGui import QColor, QPainter, QPen, QPolygonF
+from PySide6.QtCore import QEvent, QObject, QPointF, Qt, QTimer, Signal
+from PySide6.QtGui import QColor, QCursor, QPainter, QPen, QPolygonF
 from PySide6.QtWidgets import (
     QAbstractButton, QHBoxLayout, QLineEdit, QMenu, QPlainTextEdit, QPushButton, QScrollArea, QVBoxLayout, QWidget,
 )
@@ -106,6 +106,10 @@ class SettingsPanel(QWidget):
         self._wanted = None
         self._texts: dict[str, str] = {}
         self.stars: dict[str, Star] = {}
+        self._near: tuple[Star, QWidget] | None = None
+        self._still = QTimer(self)               # the frame of the help takes the mouse from the line on Windows: Leave is not enough to say that it left
+        self._still.setInterval(150)
+        self._still.timeout.connect(self._still_near)
         self._heads: list[QWidget] = []
         self._on = {name for name in extras.ALL if extras.on(name)}
         self._off = {k for name in extras.ALL if not extras.on(name) for k in extras.setting_keys(name)}    # turned off by the user
@@ -303,10 +307,25 @@ class SettingsPanel(QWidget):
         row.addWidget(undo)
         return line, w, undo
 
+    def _show_near(self, star: Star | None, line: QWidget | None) -> None:
+        if self._near is not None and isValid(self._near[0]):
+            self._near[0].set_near(False)
+        self._near = None if star is None else (star, line)
+        if star is None:
+            self._still.stop()
+        else:
+            star.set_near(True)
+            self._still.start()
+
+    def _still_near(self) -> None:
+        line = self._near[1] if self._near is not None else None
+        if line is None or not isValid(line) or not line.isVisible() or not line.rect().contains(line.mapFromGlobal(QCursor.pos())):
+            self._show_near(None, None)
+
     def eventFilter(self, obj, event):  # noqa: N802
         if key := obj.property("star"):
-            if event.type() in (QEvent.Type.Enter, QEvent.Type.Leave):
-                self.stars[key].set_near(event.type() == QEvent.Type.Enter)
+            if event.type() == QEvent.Type.Enter:
+                self._show_near(self.stars[key], obj)
             elif event.type() == QEvent.Type.ContextMenu:
                 self._star_menu(key, event.globalPos())
                 return True
