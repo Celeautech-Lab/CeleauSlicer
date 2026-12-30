@@ -5,7 +5,7 @@
 
 Windows, macOS et Linux. Ni compte, ni droits d'administrateur.
 
-> **Testé sur Windows.** Essayé à la main sur Windows 11, et par des tests automatiques sur Windows et Linux.
+> **Testé sur Windows.** Essayé à la main sur Windows 11. Les versions Linux et macOS n'ont été vérifiées que par des tests automatiques, jamais sur un vrai ordinateur.
 
 ## Windows
 
@@ -15,7 +15,7 @@ Windows, macOS et Linux. Ni compte, ni droits d'administrateur.
 
 ## macOS
 
-macOS 15 ou plus récent, sur un Mac à puce Apple (M1 ou plus récente). **Essayé seulement par des tests automatiques, sur les Mac de GitHub** (macOS 15 et 26) : personne ne l'a encore utilisé à la main. La vue 3D n'a été vue que sur macOS 15 : leurs Mac sous macOS 26 n'ont pas de carte graphique.
+macOS 15 ou plus récent, sur un Mac à puce Apple (M1 ou plus récente). **Jamais essayé sur un vrai Mac**, seulement par des tests automatiques sur les machines de GitHub (macOS 15 et 26). La vue 3D n'a été vue que sur macOS 15 : leurs Mac sous macOS 26 n'ont pas de carte graphique.
 
 1. Téléchargez `CeleauSlicer-macOS-AppleSilicon.dmg`, ouvrez-le, et glissez CeleauSlicer dans **Applications**.
 2. Ouvrez-le. macOS refuse la première fois : Apple n'a pas contrôlé cette application, ce qui demande un compte de développeur payant. Fermez le message, puis **Réglages Système** → **Confidentialité et sécurité** → **Ouvrir quand même**, tout en bas.
@@ -24,6 +24,8 @@ macOS 15 ou plus récent, sur un Mac à puce Apple (M1 ou plus récente). **Essa
 Les raccourcis écrits `Ctrl` dans cette documentation utilisent `Cmd`.
 
 ## Linux
+
+**Jamais essayé sur un vrai ordinateur**, seulement par des tests automatiques sur Ubuntu 24.04.
 
 Décompressez `CeleauSlicer-Linux-x64.tar.gz` et lancez `CeleauSlicer`. La vue 3D demande OpenGL 3.3.
 

@@ -5,7 +5,7 @@
 
 What only serves some printers, some trades or some tastes is off until you turn it on.
 
-> **Tested on Windows.** Tried by hand on Windows 11, and by automatic tests on Windows and Linux.
+> **Tested on Windows.** Tried by hand on Windows 11. The Linux and macOS versions were only checked by automatic tests, never on a real computer.
 
 ![The Plugins page](../../media/plugins.png)
 

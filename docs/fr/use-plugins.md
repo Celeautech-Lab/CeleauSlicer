@@ -5,7 +5,7 @@
 
 Ce qui ne sert qu'à certaines imprimantes, certains métiers ou certains goûts est éteint tant que vous ne l'allumez pas.
 
-> **Testé sur Windows.** Essayé à la main sur Windows 11, et par des tests automatiques sur Windows et Linux.
+> **Testé sur Windows.** Essayé à la main sur Windows 11. Les versions Linux et macOS n'ont été vérifiées que par des tests automatiques, jamais sur un vrai ordinateur.
 
 ![La page Plugins](../../media/plugins.png)
 

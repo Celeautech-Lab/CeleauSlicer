@@ -42,4 +42,4 @@ python src/main.py
 
 ## Limites
 
-- macOS : construit et essayé par des tests automatiques seulement, pour les puces Apple. Personne ne l'a encore utilisé à la main. Pas de version pour les Mac à processeur Intel.
+- macOS (puce Apple) et Linux : essayés seulement par des tests automatiques, jamais sur un vrai ordinateur. Pas de version pour les Mac à processeur Intel.

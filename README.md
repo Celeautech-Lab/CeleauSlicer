@@ -30,8 +30,10 @@ No cloud and no account. The only connections are the ones that you open to your
 Files are on the [Releases](https://github.com/Celeautech-Lab/CeleauSlicer/releases) page, where GitHub shows the SHA-256 of each one.
 
 - **Windows:** run `CeleauSlicer-Windows-x64-setup.exe`. It installs for you alone, without administrator rights. To update, run the newer one: your settings and profiles stay. It is not signed yet, so Windows warns about an unknown publisher.
-- **macOS** 15 or later, Apple Silicon: open `CeleauSlicer-macOS-AppleSilicon.dmg` and drag CeleauSlicer to Applications. Apple has not checked it, so macOS refuses the first opening: [how to allow it](docs/en/install.md#macos). Only tried by automatic tests, [tell us](https://github.com/Celeautech-Lab/CeleauSlicer/issues/new/choose).
+- **macOS** 15 or later, Apple Silicon: open `CeleauSlicer-macOS-AppleSilicon.dmg` and drag CeleauSlicer to Applications. Apple has not checked it, so macOS refuses the first opening: [how to allow it](docs/en/install.md#macos).
 - **Linux:** extract `CeleauSlicer-Linux-x64.tar.gz` and run `CeleauSlicer`.
+
+> **The macOS and Linux versions were never tried on a real computer**, only by automatic tests on the machines of GitHub. The Windows version was used by hand. If you try one of the two others, [tell us how it goes](https://github.com/Celeautech-Lab/CeleauSlicer/issues/new/choose).
 
 ## First print
 

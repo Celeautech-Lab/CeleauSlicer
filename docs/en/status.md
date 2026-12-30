@@ -30,7 +30,7 @@ Nothing to print here: checked by automatic tests.
 
 ## Tested on Windows
 
-Tried by hand on Windows 11, and by automatic tests on Windows and Linux.
+Tried by hand on Windows 11. The Linux and macOS versions were only checked by automatic tests, never on a real computer.
 
 - [Install, update, remove](install.md)
 - [Use plugins](use-plugins.md)

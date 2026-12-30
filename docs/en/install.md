@@ -5,7 +5,7 @@
 
 Windows, macOS and Linux. No account, no administrator rights.
 
-> **Tested on Windows.** Tried by hand on Windows 11, and by automatic tests on Windows and Linux.
+> **Tested on Windows.** Tried by hand on Windows 11. The Linux and macOS versions were only checked by automatic tests, never on a real computer.
 
 ## Windows
 
@@ -15,7 +15,7 @@ Windows, macOS and Linux. No account, no administrator rights.
 
 ## macOS
 
-macOS 15 or later, on a Mac with an Apple chip (M1 or later). **Only tried by automatic tests, on the Macs of GitHub** (macOS 15 and 26): nobody has used it by hand yet. The 3D view was only seen on macOS 15: their Macs with macOS 26 have no graphics card.
+macOS 15 or later, on a Mac with an Apple chip (M1 or later). **Never tried on a real Mac**, only by automatic tests on the machines of GitHub (macOS 15 and 26). The 3D view was only seen on macOS 15: their Macs with macOS 26 have no graphics card.
 
 1. Download `CeleauSlicer-macOS-AppleSilicon.dmg`, open it, and drag CeleauSlicer to **Applications**.
 2. Open it. macOS refuses the first time: Apple has not checked this application, which needs a paid developer account. Close the message, then **System Settings** → **Privacy & Security** → **Open Anyway**, at the bottom.
@@ -24,6 +24,8 @@ macOS 15 or later, on a Mac with an Apple chip (M1 or later). **Only tried by au
 The shortcuts written `Ctrl` in this documentation use `Cmd`.
 
 ## Linux
+
+**Never tried on a real computer**, only by automatic tests on Ubuntu 24.04.
 
 Extract `CeleauSlicer-Linux-x64.tar.gz` and run `CeleauSlicer`. The 3D view needs OpenGL 3.3.
 

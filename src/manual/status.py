@@ -6,7 +6,7 @@ from __future__ import annotations
 STATES = {
     "printed": ("Tested on a printer", "Printed on a real machine.", True),
     "computer": ("Tested on the computer", "Nothing to print here: checked by automatic tests.", True),
-    "windows": ("Tested on Windows", "Tried by hand on Windows 11, and by automatic tests on Windows and Linux.", True),
+    "windows": ("Tested on Windows", "Tried by hand on Windows 11. The Linux and macOS versions were only checked by automatic tests, never on a real computer.", True),
     "ai": ("Partly tested", "Tried with Claude for desktop on Windows, from the request to the G-code. The start of a print: only on simulated printers. ChatGPT and Gemini: not tried.", False),
     "calculated": ("Never printed", "The G-code is checked by calculation (automatic tests), not on a machine.", False),
     "simulated": ("Not tested on a real printer", "Only tried with simulated printers.", False),

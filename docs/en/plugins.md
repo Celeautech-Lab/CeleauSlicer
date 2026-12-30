@@ -5,7 +5,7 @@
 
 A Python file that adds settings, G-code, warnings, buttons or pages.
 
-> **Tested on Windows.** Tried by hand on Windows 11, and by automatic tests on Windows and Linux.
+> **Tested on Windows.** Tried by hand on Windows 11. The Linux and macOS versions were only checked by automatic tests, never on a real computer.
 
 No compiler, no other tool: write it, install it in the **Plugins** page, restart. Interface 1, **experimental**: it can change until real plugins have shown what is missing.
 

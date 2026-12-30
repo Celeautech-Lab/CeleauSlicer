@@ -30,7 +30,7 @@ Rien à imprimer ici : vérifié par des tests automatiques.
 
 ## Testé sur Windows
 
-Essayé à la main sur Windows 11, et par des tests automatiques sur Windows et Linux.
+Essayé à la main sur Windows 11. Les versions Linux et macOS n'ont été vérifiées que par des tests automatiques, jamais sur un vrai ordinateur.
 
 - [Installer, mettre à jour, supprimer](install.md)
 - [Utiliser les plugins](use-plugins.md)

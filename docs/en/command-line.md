@@ -42,4 +42,4 @@ python src/main.py
 
 ## Limits
 
-- macOS: built and tried by automatic tests only, for Apple Silicon. Nobody has used it by hand yet. No version for the Macs with an Intel processor.
+- macOS (Apple Silicon) and Linux: only tried by automatic tests, never on a real computer. No version for the Macs with an Intel processor.
