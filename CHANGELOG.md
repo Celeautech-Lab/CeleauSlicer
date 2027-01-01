@@ -1,5 +1,17 @@
 # Changelog
 
+## 1.4.0 — 1 January 2027
+
+Nothing changed in the G-code. Two new plugins, off until you turn them on, and only for Klipper printers. **Only tried with simulated printers.**
+
+- **Klipper control:** temperatures with their curves, moves, fans, speed and flow, macros, console and files, in a new page. Moves are blocked during a print.
+- **Scales:** as many scales as you want on the printer (ejected parts, pellets, purge waste, spool…), each with its description, limits, alerts and curve. A series can wait until the part is on the scale. It needs CeleauGuard, a service for the printer that is **not published yet**.
+- **Emergency stop** on the Printer page, for Klipper.
+- **Transition:** variable `{PART_MASS}`, and a block that waits for the scale.
+- **Empty bed check** and the scale work together: both must agree before the series goes on.
+- **Weigh the parts** can read the masses from the scale.
+- **Corrected:** a pause or a resume whose macro takes more than six seconds was shown as an error, although Klipper had obeyed.
+
 ## 1.3.0 — 30 December 2026
 
 Nothing changed in the G-code.

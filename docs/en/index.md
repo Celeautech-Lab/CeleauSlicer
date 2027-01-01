@@ -80,6 +80,7 @@ Everything about CeleauSlicer: guides, one page for each function, and every set
 | [Stacked copies](stack.md) *(a plugin)* | Prints flat parts on top of each other, with one empty layer between them, to be pulled apart afterwards: a whole batch without ejection. |
 | [Real print times](true_times.md) | Compares each finished print with its estimate, then corrects the durations of this printer: preview, planning, expected end. |
 | [Weigh the parts](weigh_parts.md) *(a plugin)* | Compares the mass of printed parts with the predicted one: corrects the flow ratio, and shows a drift or a bad part in a series. |
+| [Scales](scales.md) *(a plugin)* | As many scales as you want on a Klipper printer: ejected parts, pellets, purge waste, spool or anything else, each with its description, its warning and error limits, its curve. |
 | [Wear of the bed](bed_wear.md) *(a plugin)* | Map of the places of the bed already used by your prints. |
 | [Objects one after the other](one_by_one.md) | Finishes each object of the plate before the next one: a failure only loses the object under way, and no strings between the parts. |
 | [Print log](print_log.md) *(a plugin)* | Keeps every print followed here: date, printer, file, result, duration, filament and cost. |
@@ -149,6 +150,7 @@ Everything about CeleauSlicer: guides, one page for each function, and every set
 | [Measure](measure.md) | Click a hole for its diameter, two faces for the distance between them, two holes for the distance between their axes. |
 | [Only the changed settings](only_changed.md) | A button next to the search shows only what you changed, on every tab at once. |
 | [Round beds and other origins](bed_shape.md) | Deltas, and machines whose 0, 0 is not in the front left corner of the bed, such as the FlashForge printers. |
+| [Klipper control](klipper_control.md) *(a plugin)* | Temperatures with their curves, moves, fans, speed and flow, macros, console and files of a Klipper printer. |
 | [Other filament diameters and pellet heads](feed.md) | Filament of 1.75 mm, 2.85 mm or any other diameter, or a screw fed with pellets, whose flow is counted in mm³ per unit of E. |
 | [Slicing in the background](background.md) *(a plugin)* | Slices the plate two seconds after your last change: the preview, the duration and the cost are ready when you open them. |
 | [Flatness of the bed](bed_mesh.md) *(a plugin)* | Shows the last bed mesh of a Klipper printer in relief colors, with its highest and lowest points: is the bed straight, tilted or warped? |

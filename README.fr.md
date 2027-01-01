@@ -8,7 +8,7 @@ Un slicer pour imprimantes 3D FDM, pensé pour **l'impression en série** : on p
 
 Ni cloud, ni compte. Les seules connexions sont celles que vous ouvrez vers vos imprimantes, sur votre réseau local ; et, si vous dites oui, un coup d'œil par jour au numéro de la dernière version. Windows, macOS et Linux. Le logiciel démarre en anglais : le français se choisit dans Settings → Appearance → Language.
 
-> **État : 1.3.0. Aucune pièce n'a encore été imprimée avec.** Le G-code est vérifié par le calcul (volume, géométrie, vitesses, chocs avec ce qui est déjà imprimé), pas sur une machine. Commencez par une pièce simple, à côté de l'arrêt d'urgence. [Racontez-nous comment ça s'est passé](https://github.com/Celeautech-Lab/CeleauSlicer/issues/new/choose) : c'est ce dont le projet a le plus besoin.
+> **État : 1.4.0. Aucune pièce n'a encore été imprimée avec.** Le G-code est vérifié par le calcul (volume, géométrie, vitesses, chocs avec ce qui est déjà imprimé), pas sur une machine. Commencez par une pièce simple, à côté de l'arrêt d'urgence. [Racontez-nous comment ça s'est passé](https://github.com/Celeautech-Lab/CeleauSlicer/issues/new/choose) : c'est ce dont le projet a le plus besoin.
 
 ![La page Préparer](media/prepare.png)
 
@@ -18,7 +18,7 @@ Ni cloud, ni compte. Les seules connexions sont celles que vous ouvrez vers vos 
 - **Imprimer en série :** ordre, quantités, cycles, éjection entre les pièces, un numéro sur chaque pièce, coût par pièce, relance des seules pièces ratées. [Séries](docs/fr/series.md)
 - **Mode simple :** vous dites à quoi sert chaque pièce (décoration, prototype, pièce solide, pièce qui s'emboîte…), les réglages suivent, chacun avec sa raison. Tous les réglages restent à un clic.
 - **Parler à votre imprimante** sur le réseau local : Klipper, Bambu Lab, Prusa, Creality, Elegoo, FlashForge, Duet, OctoPrint. [Imprimantes](docs/fr/connect.md)
-- **Plugins :** ce qui ne sert qu'à certains est éteint tant qu'ils ne l'allument pas. 34 sont fournis (mode ingénieur, surfaces non planaires, file d'impression, bobines…), et vous pouvez [écrire le vôtre](docs/fr/plugins.md) en Python.
+- **Plugins :** ce qui ne sert qu'à certains est éteint tant qu'ils ne l'allument pas. 36 sont fournis (mode ingénieur, surfaces non planaires, file d'impression, bobines, balances…), et vous pouvez [écrire le vôtre](docs/fr/plugins.md) en Python.
 - **Préparer une impression en discutant** avec Claude, ChatGPT, Gemini ou une autre IA, si vous l'autorisez. [Imprimer en discutant avec une IA](docs/fr/assistant.md)
 
 ## Installer

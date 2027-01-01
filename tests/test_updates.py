@@ -411,9 +411,11 @@ class Files(unittest.TestCase):
 
     def test_names_are_those_of_the_build(self):
         build = (Path(__file__).resolve().parents[1] / ".github/workflows/build.yml").read_text(encoding="utf-8")
+        publish = (Path(__file__).resolve().parents[1] / "tools/publish.sh").read_text(encoding="utf-8")
         for system in ("win32", "darwin", "linux"):
             with mock.patch("resources.is_frozen", return_value=True), mock.patch.object(sys, "platform", system):
-                self.assertIn(f'"file":"{updates.file_name()}"', build)
+                self.assertIn(f"file: {updates.file_name()}}}", build)
+                self.assertIn(updates.file_name(), publish)
 
     def test_the_installer_understands_what_it_is_told(self):
         script = (Path(__file__).resolve().parents[1] / "installer/celeauslicer.iss").read_text(encoding="utf-8-sig")

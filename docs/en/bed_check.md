@@ -23,6 +23,7 @@ During a series, the printer pauses after each ejection. The series resumes only
 
 - Klipper only: the others do not tell where they are in the file.
 - In doubt, the printer stays paused. A false alarm costs time; a part left on the bed can break the machine.
+- With a [scale](scales.md) under the parts, both must agree before the series goes on.
 - It stops watching when the application is closed: the printer then stays paused at the next part.
 
 ## See also

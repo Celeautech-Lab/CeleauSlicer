@@ -80,6 +80,7 @@ Tout sur CeleauSlicer : des guides, une page par fonction, et tous les réglages
 | [Copies empilées](stack.md) *(un plugin)* | Imprime des pièces plates les unes sur les autres, avec une couche vide entre elles, à séparer ensuite : tout un lot sans éjection. |
 | [Durées réelles](true_times.md) | Compare chaque impression finie à son estimation, puis corrige les durées de cette imprimante : aperçu, planning, fin prévue. |
 | [Peser les pièces](weigh_parts.md) *(un plugin)* | Compare la masse des pièces imprimées avec celle prévue : corrige le débit, et montre une dérive ou une pièce ratée dans une série. |
+| [Balances](scales.md) *(un plugin)* | Autant de balances que vous voulez sur une imprimante Klipper : pièces éjectées, granulés, chutes de purge, bobine ou autre, chacune avec sa description, ses limites d'avertissement et d'erreur, sa courbe. |
 | [Usure du plateau](bed_wear.md) *(un plugin)* | Carte des endroits du plateau déjà utilisés par vos impressions. |
 | [Objets l'un après l'autre](one_by_one.md) | Termine chaque objet du plateau avant le suivant : un raté ne perd que l'objet en cours, et pas de fils entre les pièces. |
 | [Journal d'impression](print_log.md) *(un plugin)* | Garde chaque impression suivie ici : date, imprimante, fichier, résultat, durée, filament et coût. |
@@ -149,6 +150,7 @@ Tout sur CeleauSlicer : des guides, une page par fonction, et tous les réglages
 | [Mesurer](measure.md) | Cliquez un trou pour son diamètre, deux faces pour l'écart entre elles, deux trous pour l'entraxe. |
 | [Seulement les réglages modifiés](only_changed.md) | Un bouton à côté de la recherche montre seulement ce que vous avez modifié, dans tous les onglets à la fois. |
 | [Plateaux ronds et autres origines](bed_shape.md) | Deltas, et machines dont le 0, 0 n'est pas dans le coin avant gauche du plateau, comme les FlashForge. |
+| [Commande de Klipper](klipper_control.md) *(un plugin)* | Températures avec leurs courbes, déplacements, ventilateurs, vitesse et débit, macros, console et fichiers d'une imprimante Klipper. |
 | [Autres diamètres de filament et têtes à granulés](feed.md) | Filament de 1,75 mm, de 2,85 mm ou de tout autre diamètre, ou vis alimentée en granulés, dont le débit se compte en mm³ par unité de E. |
 | [Tranchage en arrière-plan](background.md) *(un plugin)* | Tranche le plateau deux secondes après votre dernier changement : l'aperçu, la durée et le coût sont prêts quand vous les ouvrez. |
 | [Planéité du plateau](bed_mesh.md) *(un plugin)* | Montre le dernier palpage d'une imprimante Klipper en couleurs de relief, avec ses points haut et bas : le plateau est-il droit, incliné ou voilé ? |

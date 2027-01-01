@@ -28,6 +28,7 @@ Go on by itself when the bed is empty => Continuer tout seul quand le plateau es
 Only once a part has been seen in step 3. The series must pause after every part: it is set with this switch. => Seulement quand une pièce a été vue à l'étape 3. La série doit faire une pause après chaque pièce : cet interrupteur le règle.
 Only for Klipper printers: the others do not tell where they are in the file. => Seulement pour les imprimantes Klipper : les autres ne disent pas où elles en sont dans le fichier.
 {0}: bed empty after part {1}, the series goes on => {0} : plateau vide après la pièce {1}, la série continue
+{0}: bed empty after part {1}, the scale decides => {0} : plateau vide après la pièce {1}, la balance décide
 {0}: something is on the bed after part {1}, the printer stays paused => {0} : il y a quelque chose sur le plateau après la pièce {1}, l'imprimante reste en pause
 {0}: bed not checked after part {1}, the printer stays paused. {2} => {0} : plateau non contrôlé après la pièce {1}, l'imprimante reste en pause. {2}
 Empty bed => Plateau vide
@@ -348,8 +349,9 @@ def window(win) -> None:
                 QTimer.singleShot(max(1, win.bed_check_wait // 3), win, lambda: still() and check(session, part, key, False))
             else:
                 driver = session.driver
-                session.run(lambda _tick: driver.resume(), lambda _r, failed: tell(f"{name}: bed not checked after part {part}, the printer stays paused. {failed}", True) if failed is not None
-                            else tell(f"{name}: bed empty after part {part}, the series goes on", False))
+                go_on = getattr(driver, "bed_seen", None) or (lambda _part: driver.resume() or True)
+                session.run(lambda _tick: go_on(part), lambda alone, failed: tell(f"{name}: bed not checked after part {part}, the printer stays paused. {failed}", True) if failed is not None
+                            else tell(f"{name}: bed empty after part {part}, the series goes on" if alone else f"{name}: bed empty after part {part}, the scale decides", False))
         look(session, v, then)
 
     def follow(session) -> None:
@@ -359,8 +361,8 @@ def window(win) -> None:
         if state.state != "paused":
             seen.pop(ident, None)
             return
-        if ident in seen or not of(session.link)["on"] or session.link.kind != "moonraker":
-            return
+        if seen.get(ident) == (state.file, state.position) or not of(session.link)["on"] or session.link.kind != "moonraker":
+            return                                  # the same pause; another one can follow so fast that nothing was seen in between
         import jobs
         part = between(jobs.find(state.file, state.size) if state.file else None, state.position)
         seen[ident] = key = (state.file, state.position)

@@ -279,6 +279,11 @@ class PrinterPage(QWidget):
         bar = AppBar("Printer")
         self.pill = Pill("Not connected")
         bar.actions.addWidget(self.pill)
+        self.stop_btn = Button("Emergency stop", "warning", "filled")
+        self.stop_btn.setToolTip("Cuts the motors and the heaters at once. Klipper must then be restarted. It needs the network: the switch of the machine is safer.")
+        self.stop_btn.clicked.connect(self.emergency)
+        self.stop_btn.hide()
+        bar.actions.addWidget(self.stop_btn)
         root.addWidget(bar)
         inner = QWidget()
         col = self.col = QVBoxLayout(inner)
@@ -639,6 +644,7 @@ class PrinterPage(QWidget):
         self._error(session.error if session is not None else "")
         busy = s.state in ("printing", "paused")
         self.pill.set_state(STATES.get(s.state, s.state) if ready else "Connecting…" if session is not None and session.connected else "Not connected", ready)
+        self.stop_btn.setVisible(session is not None and session.connected and bool(getattr(session.driver, "EMERGENCY", False)))
         self.pause_btn.setText("Resume" if s.state == "paused" else "Pause")
         self.pause_btn.setEnabled(ready and busy and (s.state == "printing" or session.driver.CAN_RESUME))
         self.cancel_btn.setEnabled(ready and (busy or s.state == "busy"))
@@ -756,6 +762,11 @@ class PrinterPage(QWidget):
                                       "left to print is kept below.",
                                       [("no", "Keep printing", "filled"), ("stop", "Stop the print", "outlined")], "warning") == "stop":
             self._order(self.now.driver.cancel, "Print stopped")
+
+    def emergency(self) -> None:
+        """No question: every second counts."""
+        if self.now is not None and self.now.connected:
+            self._order(self.now.driver.emergency, "Emergency stop sent")
 
     def set_file(self, path: Path) -> None:
         self.file = Path(path)

@@ -62,6 +62,7 @@ class Printer:
     CAN_START = True            # an uploaded file can be started from here
     CAN_RESUME = True
     SUFFIX = ".gcode"
+    EMERGENCY = False           # can be stopped at once, motors and heaters cut
 
     def __init__(self, link: Link, timeout: float = 6.0):
         from printers.net import address
@@ -79,6 +80,9 @@ class Printer:
         raise NotImplementedError
 
     def cancel(self) -> None:
+        raise NotImplementedError
+
+    def emergency(self) -> None:
         raise NotImplementedError
 
     def upload(self, path: Path, progress=None) -> str:

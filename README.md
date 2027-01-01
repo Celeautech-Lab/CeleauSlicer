@@ -8,7 +8,7 @@ A slicer for FDM 3D printers, made for **printing in series**: prepare plates, s
 
 No cloud and no account. The only connections are the ones that you open to your own printers, on your local network; and, if you say yes, a look once a day at the number of the latest version. Windows, macOS and Linux, in English or French.
 
-> **Status: 1.3.0. No part has been printed with it yet.** The G-code is checked by calculation (volume, geometry, speeds, collisions with what is printed), not on a machine. Print a simple part first, and stay beside the emergency stop. [Tell us how it went](https://github.com/Celeautech-Lab/CeleauSlicer/issues/new/choose): it is what this project needs most.
+> **Status: 1.4.0. No part has been printed with it yet.** The G-code is checked by calculation (volume, geometry, speeds, collisions with what is printed), not on a machine. Print a simple part first, and stay beside the emergency stop. [Tell us how it went](https://github.com/Celeautech-Lab/CeleauSlicer/issues/new/choose): it is what this project needs most.
 
 ![The Prepare page](media/prepare.png)
 
@@ -18,7 +18,7 @@ No cloud and no account. The only connections are the ones that you open to your
 - **Prints in series:** order, quantities, cycles, ejection between the parts, a number on each piece, cost per piece, print again only the parts that failed. [Series](docs/en/series.md)
 - **Simple mode:** say what each part is for (decoration, prototype, strong part, part that fits…), and the settings follow, with the reason of each one. All the settings are one click away.
 - **Talks to your printer** on the local network: Klipper, Bambu Lab, Prusa, Creality, Elegoo, FlashForge, Duet, OctoPrint. [Printers](docs/en/connect.md)
-- **Plugins:** what only serves some people is off until they turn it on. 34 come with it (engineer mode, non-planar surfaces, print queue, spools…), and you can [write yours](docs/en/plugins.md) in Python.
+- **Plugins:** what only serves some people is off until they turn it on. 36 come with it (engineer mode, non-planar surfaces, print queue, spools, scales…), and you can [write yours](docs/en/plugins.md) in Python.
 - **Prepares a print from a chat** with Claude, ChatGPT, Gemini or another AI, if you allow it. [Print by talking to an AI](docs/en/assistant.md)
 
 | Simple mode | Preview |

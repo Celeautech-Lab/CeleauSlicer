@@ -7,15 +7,19 @@ from urllib.parse import quote
 
 from printers import net
 from printers.base import Link, Printer, State, number
-from printers.net import PrinterError
+from printers.net import PrinterError, Slow
 
 OBJECTS = {"print_stats": ["state", "filename", "message", "print_duration", "info"],
            "virtual_sdcard": ["file_position", "file_size", "progress"],
            "heater_bed": ["temperature", "target"], "extruder": ["temperature", "target"]}
 
 
+CHECK = "gcode_macro CELEAU_CHECK"         # pause of CeleauGuard, while a part is being weighed
+
+
 class Moonraker(Printer):
     PORT = 7125
+    EMERGENCY = True
 
     def __init__(self, link: Link, timeout: float = 6.0):
         super().__init__(link, timeout)
@@ -52,14 +56,49 @@ class Moonraker(Printer):
                      nozzle=number(nozzle.get("temperature")), nozzle_target=number(nozzle.get("target")),
                      bed=number(bed.get("temperature")), bed_target=number(bed.get("target")))
 
+    def patient(self, path: str) -> None:
+        """These run a macro of the user, that may park the head or heat for longer than a request waits: the state tells the rest."""
+        try:
+            self.call("POST", path)
+        except Slow:
+            pass
+
     def pause(self) -> None:
-        self.call("POST", "/printer/print/pause")
+        self.patient("/printer/print/pause")
 
     def resume(self) -> None:
-        self.call("POST", "/printer/print/resume")
+        self.patient("/printer/print/resume")
 
     def cancel(self) -> None:
-        self.call("POST", "/printer/print/cancel")
+        self.patient("/printer/print/cancel")
+
+    def emergency(self) -> None:
+        self.patient("/printer/emergency_stop")
+
+    def objects(self) -> list[str]:
+        data = self.call("GET", "/printer/objects/list")
+        return [str(o) for o in (data.get("objects") if isinstance(data, dict) else None) or []]
+
+    def query(self, objects: dict) -> dict:
+        data = self.call("POST", "/printer/objects/query", {"objects": objects})
+        return (data.get("status") if isinstance(data, dict) else None) or {}
+
+    def script(self, text: str) -> bool:
+        """G-code typed or chosen by the user. False: still running. Klipper only answers once it is done, which may take minutes."""
+        try:
+            self.call("POST", "/printer/gcode/script", {"script": text})
+        except Slow:
+            return False
+        return True
+
+    def bed_seen(self, part: int) -> bool:
+        """The camera saw the bed empty after this part: goes on, unless CeleauGuard waits for its scale. Then it is told, and decides."""
+        check = self.query({CHECK: None}).get(CHECK) if CHECK in self.objects() else None
+        if check and check.get("waiting") and int(check.get("part") or 0) == part:
+            self.script(f"SET_GCODE_VARIABLE MACRO=CELEAU_CHECK VARIABLE=camera VALUE={int(part)}")
+            return False
+        self.resume()
+        return True
 
     def start(self, name: str, slots=None) -> None:
         self.call("POST", f"/printer/print/start?filename={quote(name)}")

@@ -140,6 +140,22 @@ class Series(WindowCase):
         self.wait(lambda: any("not checked after part 1" in m for m in self.messages))
         self.assertEqual(len(self.resumed), 1)
 
+    def test_scale_and_camera(self):
+        """CeleauGuard waits for its scale: the camera says what it saw, and does not resume. The pause that follows at once is another one."""
+        import printers
+        self.turn_on()
+        self.now = bed(9)
+        told = []
+        self.s.driver.bed_seen = lambda part: told.append(part) or False
+        self.pause(2960)
+        self.wait(lambda: any("the scale decides" in m for m in self.messages))
+        self.assertEqual((told, self.resumed), ([1], []))
+        self.s.driver.bed_seen = lambda part: self.resumed.append(part) or True
+        self.s.state = printers.State(state="paused", file="s.gcode", size=9000, position=2995)
+        self.s.changed.emit()
+        self.wait(lambda: self.resumed)
+        self.assertEqual(self.resumed, [1])
+
     def test_other_pauses_are_left_alone(self):
         self.turn_on()
         self.now = bed(9)

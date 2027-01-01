@@ -31,6 +31,9 @@ Spread {0} %, drift {1} % from the first part to the last. => Dispersion {0} %, 
 Part {0}: {1} % from the others, look at it. => Pièce {0} : {1} % par rapport aux autres, regardez-la.
 The parts get lighter: a clog, a slipping gear or a cooler nozzle. => Les pièces s'allègent : bouchage, pignon qui patine ou buse plus froide.
 The parts get heavier: the filament is thicker or the nozzle is worn. => Les pièces s'alourdissent : filament plus épais ou buse usée.
+Read from the scale => Lire la balance
+Last series weighed by the printer. Its supports and its brim, weighed with the part, are taken off. => Dernière série pesée par l'imprimante. Ses supports et sa bordure, pesés avec la pièce, sont retirés.
+No part was weighed yet => Aucune pièce n'a encore été pesée
 Use this flow ratio => Utiliser ce débit
 The density must be right: 1 % of error on it is 1 % on the flow ratio. Weigh solid parts of 20 g or more. => La densité doit être juste : 1 % d'erreur dessus fait 1 % sur le débit. Pesez des pièces pleines de 20 g ou plus.
 """
@@ -40,6 +43,12 @@ def predicted(project, plate, result) -> float:
     """Mass of the parts of a plate when their lines have the volume that the model asks (a flow ratio of 1 on a perfect machine), in grams."""
     c = project.plate_config(plate)
     return sum(v for role, v in result.volumes.items() if role not in NOT_PART) * c["filament_density"] / 1000 / c["flow_ratio"]
+
+
+def beside(project, plate, result) -> float:
+    """What leaves the bed with the parts and is not one of them: supports, skirt or brim, in grams."""
+    c = project.plate_config(plate)
+    return sum(result.volumes.get(role, 0.0) for role in NOT_PART[:4]) * c["filament_density"] / 1000
 
 
 def parse(text: str) -> list[float]:
@@ -77,10 +86,10 @@ def flow(old: float, planned: float, weighed: float) -> float:
 
 
 def window(win) -> None:
-    from PySide6.QtWidgets import QPlainTextEdit
+    from PySide6.QtWidgets import QHBoxLayout, QPlainTextEdit
 
     from ui import dialogs
-    from ui.widgets import Combo, label
+    from ui.widgets import Button, Combo, label
     ws = win.ws
 
     def run() -> None:
@@ -104,7 +113,17 @@ def window(win) -> None:
         what.setAccessibleName("Masses, in the order of printing (g)")
         if count > 1:
             dlg.body.addWidget(what)
-        dlg.body.addWidget(label("Masses, in the order of printing (g)"))
+        row = QHBoxLayout()
+        row.addWidget(label("Masses, in the order of printing (g)"), 1)
+        scales = getattr(win, "scales_page", None)
+        if scales is not None and scales.status is not None:
+            read = Button("Read from the scale", "scale", "text")
+            read.setToolTip("Last series weighed by the printer. Its supports and its brim, weighed with the part, are taken off.")
+            read.setAutoDefault(False)
+            read.clicked.connect(lambda: scales.masses(got))
+            row.addWidget(read)
+            dlg.read = read
+        dlg.body.addLayout(row)
         kept = extras.load("weigh_parts")
         edit = QPlainTextEdit(kept.get(plate.id, ""))
         edit.setFixedHeight(84)
@@ -116,6 +135,14 @@ def window(win) -> None:
         dlg.add_button("close", "Close", "outlined")
         use = dlg.add_button("use", "Use this flow ratio", "filled")
         dlg.found = None
+
+        def got(masses, error) -> None:
+            if error is not None or not masses:
+                said.setText(str(error) if error is not None else "No part was weighed yet")
+                return
+            more = beside(ws.project, plate, r)
+            what.setCurrentIndex(what.count() - 1)          # everything that is on the plate falls at once
+            edit.setPlainText(" ".join(f"{m - more:.2f}" for m in masses))
 
         def look(*_a) -> None:
             from ui.i18n import tr

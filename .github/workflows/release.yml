@@ -1,0 +1,46 @@
+name: Release
+
+# To publish a version, once its commit is on main:
+#   1. Open https://github.com/OWNER/REPOSITORY/releases/new?tag=vX.Y.Z&target=main&prerelease=1
+#   2. Publish release. The title and the text can stay empty.
+# GitHub makes the tag, which starts this workflow. It takes the files that the Build of the same
+# commit made and tested (it waits for it if needed), puts them on the release with the text of
+# .github/release-notes.md, and only then makes it the latest one. Until that, "pre-release" keeps
+# the applications of the users from being told about a version that has no files yet.
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    name: Publish ${{ github.ref_name }}
+    if: ${{ !github.event.repository.private }}
+    timeout-minutes: 350                  # a free Mac can take hours to come
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      actions: read                       # the files of the Build
+      id-token: write                     # build provenance attestations: an identity to sign with,
+      attestations: write                 # and the right to store them
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Take the files that were built and tested
+        run: bash tools/publish.sh take
+      # Checked with `gh attestation verify <file> --repo <owner>/<repo>`.
+      - name: Attest build provenance
+        uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
+        with:
+          subject-path: release/*
+      - name: Put them on the release, then make it the latest
+        run: bash tools/publish.sh put

@@ -32,6 +32,10 @@ class PrinterError(Exception):
     pass
 
 
+class Slow(PrinterError):
+    """The request was sent, and its answer has not come in time: it may well have been obeyed."""
+
+
 class Cancelled(Exception):
     pass
 
@@ -106,7 +110,10 @@ class Http:
         connection = self.connect(timeout)
         try:
             connection.request(method, path, body, self._all(extra))
-            r = connection.getresponse()
+            try:
+                r = connection.getresponse()
+            except TimeoutError:
+                raise Slow(f"No answer from {self.host}: timed out") from None
             return r.status, {k.lower(): v for k, v in r.getheaders()}, r.read(MESSAGE_MAX)
         except (OSError, http.client.HTTPException) as exc:
             raise PrinterError(f"No answer from {self.host}: {exc or type(exc).__name__}") from None

@@ -121,9 +121,11 @@ Essayé seulement avec des imprimantes simulées.
 - [Bobines (Spoolman)](spoolman.md)
 - [File d'impression](print_queue.md)
 - [Durées réelles](true_times.md)
+- [Balances](scales.md)
 - [Journal d'impression](print_log.md)
 - [Abandonner un objet en cours d'impression](skip_object.md)
 - [À la fin d'une impression](after_print.md)
+- [Commande de Klipper](klipper_control.md)
 - [Planéité du plateau](bed_mesh.md)
 
 ## Pas testé avec une vraie caméra

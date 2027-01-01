@@ -48,7 +48,6 @@ class Docs(unittest.TestCase):
 
     def test_the_version_is_the_same_everywhere(self):
         import app_info
-        self.assertIn(f"  TAG: v{app_info.VERSION}\n", (ROOT / ".github/workflows/build.yml").read_text(encoding="utf-8"))
         self.assertIn(f"## {app_info.VERSION} ", (ROOT / "CHANGELOG.md").read_text(encoding="utf-8"))
         for name in ("README.md", "README.fr.md"):
             self.assertRegex((ROOT / name).read_text(encoding="utf-8"), rf"\*\*(Status|État) ?: {re.escape(app_info.VERSION)}[.,]")

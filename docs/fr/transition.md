@@ -16,6 +16,7 @@ Le G-code entre deux pièces : lever la buse, attendre que le plateau refroidiss
 
 - **Un tapis :** l'assistant d'éjection écrit la transition et la macro Klipper `EJECT_PART` correspondante d'après le profil de l'imprimante. Elle refroidit le plateau jusqu'au décollement, avance le tapis jusqu'à son prochain trou, puis réchauffe.
 - **La tête d'impression** pousse la pièce : voir [Éjection par la tête d'impression](push_off.md).
+- **Une balance** peut ensuite vérifier qu'elle est arrivée : voir [Balances](scales.md).
 - **Quelqu'un :** une pause, sur Klipper ou Marlin.
 
 ## Variables
@@ -30,8 +31,9 @@ Elles sont remplacées par les valeurs de la pièce qui vient d'être imprimée 
 | `{RELEASE_TEMP}` | température de décollement, en °C |
 | `{PART_HEIGHT}` | hauteur, en mm |
 | `{CONTACT_AREA}` | contact avec le plateau, en mm² |
+| `{PART_MASS}` | masse de ce qui est imprimé, en g, jupe et supports compris |
 
-Les trois dernières valent pour les pièces tranchées ici.
+Les quatre dernières valent pour les pièces tranchées ici. `{PART_MASS}` marche aussi avec un G-code qui dit `; filament used [g] = …`.
 
 ## Limites
 

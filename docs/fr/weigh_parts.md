@@ -15,6 +15,10 @@ Compare la masse des pièces imprimées avec celle prévue : corrige le débit, 
 2. Tapez les masses en grammes, dans l'ordre d'impression.
 3. Une pièce donne le rapport de débit ; plusieurs montrent une dérive au fil de la série, ou la pièce qui sort du lot.
 
+## Avec une balance sur l'imprimante
+
+Quand le plugin [Balances](scales.md) est connecté, **Lire la balance** remplit les masses de la dernière série.
+
 ## Limites
 
 - La densité du filament doit être juste : 1 % d'erreur sur elle, c'est 1 % sur le débit.

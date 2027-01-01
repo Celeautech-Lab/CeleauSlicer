@@ -115,7 +115,7 @@ class Registry(unittest.TestCase):
             seen = {"config": schema.defaults(), "filaments": 1, "links": set(), "printers": 1, "camera": False, "series": False, "used": set()}
             self.assertEqual(extras.suggested(seen), {})
             got = extras.suggested({**seen, "links": {"moonraker"}, "series": True, "used": {"brick_layers"}, "config": {**seen["config"], "eject_enable": True, "nozzle_diameter": 1.0}})
-            self.assertEqual(set(got), {"brick", "bed_mesh", "skip_object", "belt_peel", "coast", "restart_extra"})
+            self.assertEqual(set(got), {"brick", "bed_mesh", "skip_object", "belt_peel", "coast", "restart_extra", "klipper_control"})
             extras.switch("brick", True)
             self.assertNotIn("brick", extras.suggested({**seen, "used": {"brick_layers"}}))
 
