@@ -25,7 +25,7 @@ for a transition without variables):
 Transition variables, replaced for the part that was just printed:
   {PART_INDEX} {PART_COUNT} {PART_NAME} {CYCLE} {CYCLE_COUNT}
 and, for the parts sliced by this application (stated in their comments):
-  {RELEASE_TEMP} {PART_HEIGHT} {CONTACT_AREA} {PART_MASS}
+  {RELEASE_TEMP} {PART_HEIGHT} {CONTACT_AREA}
 Any other text between braces is left untouched.
 """
 
@@ -46,7 +46,7 @@ from validator import BODYEND_TAG, BODYSTART_TAG
 TRANSITION_VARIABLES = ("PART_INDEX", "PART_COUNT", "PART_NAME", "CYCLE", "CYCLE_COUNT")
 # Values read in the comments of each file: variable -> comment key.
 FILE_VARIABLES = {"RELEASE_TEMP": "release_temperature", "PART_HEIGHT": "part_height_mm",
-                  "CONTACT_AREA": "contact_area_mm2", "PART_MASS": "filament used [g]"}
+                  "CONTACT_AREA": "contact_area_mm2"}
 
 
 @dataclass
@@ -195,11 +195,6 @@ def file_values(parts: GcodeParts) -> dict[str, str]:
             key, _, value = line[1:].partition("=")
             if key.strip() in wanted:
                 out[wanted[key.strip()]] = value.strip()
-    if "," in out.get("PART_MASS", ""):             # one mass for each filament
-        try:
-            out["PART_MASS"] = f"{sum(map(float, out['PART_MASS'].split(','))):.2f}"
-        except ValueError:
-            del out["PART_MASS"]
     return out
 
 

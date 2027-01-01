@@ -75,7 +75,6 @@ This temperature is above what printer.cfg allows: {0} °C at most => Cette temp
 EVERY_MS = 1500
 KEPT = 20 * 60              # s of curves
 STEPS = (0.1, 1, 10, 50)
-OURS = {"CELEAU_CHECK"}     # only makes sense inside a series
 LIVE = {"print_stats": ["state", "filename"], "gcode_move": ["speed_factor", "extrude_factor", "homing_origin"], "toolhead": ["position", "homed_axes"], "webhooks": ["state", "state_message"]}
 
 
@@ -91,7 +90,7 @@ def inventory(objects: list[str], heaters: dict, config: dict) -> dict:
     macros = []
     for o in objects:
         name = o.partition(" ")[2]
-        if o.startswith("gcode_macro ") and name and name[0] != "_" and name.upper() not in OURS and re.fullmatch(r"\w+", name) \
+        if o.startswith("gcode_macro ") and name and name[0] != "_" and re.fullmatch(r"\w+", name) \
                 and not settings.get(o.lower(), {}).get("rename_existing"):
             macros.append((name.upper(), str(settings.get(o.lower(), {}).get("description") or "")))
     return {"heaters": hot, "sensors": [s for s in heaters.get("available_sensors") or [] if s in objects and s not in hot],

@@ -35,5 +35,5 @@ Il est aussi sur la page **Imprimante**, même quand ce plugin est éteint. Il c
 
 ## Voir aussi
 
-<!-- see: connect scales bed_mesh skip_object -->
-[Connecter une imprimante](connect.md) · [Balances](scales.md) · [Planéité du plateau](bed_mesh.md) · [Abandonner un objet en cours d'impression](skip_object.md)
+<!-- see: connect bed_mesh skip_object -->
+[Connecter une imprimante](connect.md) · [Planéité du plateau](bed_mesh.md) · [Abandonner un objet en cours d'impression](skip_object.md)

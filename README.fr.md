@@ -18,7 +18,7 @@ Ni cloud, ni compte. Les seules connexions sont celles que vous ouvrez vers vos 
 - **Imprimer en série :** ordre, quantités, cycles, éjection entre les pièces, un numéro sur chaque pièce, coût par pièce, relance des seules pièces ratées. [Séries](docs/fr/series.md)
 - **Mode simple :** vous dites à quoi sert chaque pièce (décoration, prototype, pièce solide, pièce qui s'emboîte…), les réglages suivent, chacun avec sa raison. Tous les réglages restent à un clic.
 - **Parler à votre imprimante** sur le réseau local : Klipper, Bambu Lab, Prusa, Creality, Elegoo, FlashForge, Duet, OctoPrint. [Imprimantes](docs/fr/connect.md)
-- **Plugins :** ce qui ne sert qu'à certains est éteint tant qu'ils ne l'allument pas. 36 sont fournis (mode ingénieur, surfaces non planaires, file d'impression, bobines, balances…), et vous pouvez [écrire le vôtre](docs/fr/plugins.md) en Python.
+- **Plugins :** ce qui ne sert qu'à certains est éteint tant qu'ils ne l'allument pas. 35 sont fournis (mode ingénieur, surfaces non planaires, file d'impression, bobines…), et vous pouvez [écrire le vôtre](docs/fr/plugins.md) en Python.
 - **Préparer une impression en discutant** avec Claude, ChatGPT, Gemini ou une autre IA, si vous l'autorisez. [Imprimer en discutant avec une IA](docs/fr/assistant.md)
 
 ## Installer

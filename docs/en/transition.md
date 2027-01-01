@@ -16,7 +16,6 @@ The G-code between two parts: lift, wait for the bed to cool, take the part off,
 
 - **A belt:** the ejection assistant writes the transition and the matching Klipper `EJECT_PART` macro from the printer profile. It cools the bed until the part comes off, advances the belt to its next hole, then heats again.
 - **The print head** pushes the part off: see [Ejection by the print head](push_off.md).
-- **A scale** can then check that it came: see [Scales](scales.md).
 - **Someone:** a pause, on Klipper or Marlin.
 
 ## Variables
@@ -31,9 +30,8 @@ They are replaced by the values of the part just printed:
 | `{RELEASE_TEMP}` | release temperature, in °C |
 | `{PART_HEIGHT}` | height, in mm |
 | `{CONTACT_AREA}` | contact with the bed, in mm² |
-| `{PART_MASS}` | mass of what is printed, in g, skirt and supports included |
 
-The last four are for the parts sliced here. `{PART_MASS}` also works with a G-code that says `; filament used [g] = …`.
+The last three are for the parts sliced here.
 
 ## Limits
 

@@ -121,7 +121,6 @@ Only tried with simulated printers.
 - [Spools (Spoolman)](spoolman.md)
 - [Print queue](print_queue.md)
 - [Real print times](true_times.md)
-- [Scales](scales.md)
 - [Print log](print_log.md)
 - [Drop one object during a print](skip_object.md)
 - [When a print is over](after_print.md)

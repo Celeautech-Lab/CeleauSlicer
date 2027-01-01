@@ -162,7 +162,6 @@ class TransitionPage(QWidget):
                 "RELEASE_TEMP": "Release temperature of the part, in °C (parts sliced here)",
                 "PART_HEIGHT": "Height of the part, in mm (parts sliced here)",
                 "CONTACT_AREA": "Contact area with the bed, in mm² (parts sliced here)",
-                "PART_MASS": "Mass of what is printed, in g, skirt and supports included",
             }[name] + ". Example: M117 Part {PART_INDEX}/{PART_COUNT}")
             btn.clicked.connect(lambda _=False, t="{" + name + "}": self._insert(t))
             tokens.addWidget(btn)

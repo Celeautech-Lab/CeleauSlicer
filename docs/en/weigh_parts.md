@@ -15,10 +15,6 @@ Compares the mass of printed parts with the predicted one: corrects the flow rat
 2. Type the masses in grams, in the order of printing.
 3. One part gives the flow ratio; several show a drift along the series, or the part that is off.
 
-## With a scale on the printer
-
-When the [Scales](scales.md) plugin is connected, **Read from the scale** fills in the masses of the last series.
-
 ## Limits
 
 - The density of the filament must be right: 1 % of error on it is 1 % on the flow ratio.

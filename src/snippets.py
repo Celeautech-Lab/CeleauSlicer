@@ -31,10 +31,6 @@ SNIPPETS: list[tuple[str, str, str]] = [
     ("Wait for someone to take the part off (Klipper)",
      "Stops the series until you resume. Needs [pause_resume] and a PAUSE macro that parks the head.",
      "; take the part off, then resume\nPAUSE"),
-    ("Wait for the part on the scale (Klipper, CeleauGuard)",
-     "Last line of the transition, after the ejection: the print goes on once the part has been weighed. "
-     "Needs CeleauGuard and its CELEAU_CHECK macro on the printer.",
-     "; the part must be on the scale before the next one\nCELEAU_CHECK PART={PART_INDEX} COUNT={PART_COUNT} MASS={PART_MASS}"),
     ("Wait for someone to take the part off (Marlin)",
      "Stops until the button of the printer is pressed. Check that your firmware obeys M0.",
      "; take the part off, then press the button\nM0 Take the part off"),

@@ -14,9 +14,6 @@ OBJECTS = {"print_stats": ["state", "filename", "message", "print_duration", "in
            "heater_bed": ["temperature", "target"], "extruder": ["temperature", "target"]}
 
 
-CHECK = "gcode_macro CELEAU_CHECK"         # pause of CeleauGuard, while a part is being weighed
-
-
 class Moonraker(Printer):
     PORT = 7125
     EMERGENCY = True
@@ -89,15 +86,6 @@ class Moonraker(Printer):
             self.call("POST", "/printer/gcode/script", {"script": text})
         except Slow:
             return False
-        return True
-
-    def bed_seen(self, part: int) -> bool:
-        """The camera saw the bed empty after this part: goes on, unless CeleauGuard waits for its scale. Then it is told, and decides."""
-        check = self.query({CHECK: None}).get(CHECK) if CHECK in self.objects() else None
-        if check and check.get("waiting") and int(check.get("part") or 0) == part:
-            self.script(f"SET_GCODE_VARIABLE MACRO=CELEAU_CHECK VARIABLE=camera VALUE={int(part)}")
-            return False
-        self.resume()
         return True
 
     def start(self, name: str, slots=None) -> None:

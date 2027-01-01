@@ -35,5 +35,5 @@ It is on the **Printer** page too, even when this plugin is off. It cuts the mot
 
 ## See also
 
-<!-- see: connect scales bed_mesh skip_object -->
-[Connect a printer](connect.md) · [Scales](scales.md) · [Flatness of the bed](bed_mesh.md) · [Drop one object during a print](skip_object.md)
+<!-- see: connect bed_mesh skip_object -->
+[Connect a printer](connect.md) · [Flatness of the bed](bed_mesh.md) · [Drop one object during a print](skip_object.md)

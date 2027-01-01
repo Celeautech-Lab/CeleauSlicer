@@ -11,7 +11,7 @@ from printers import net
 
 x = extras.ALL["klipper_control"]
 OBJECTS = ["webhooks", "configfile", "print_stats", "toolhead", "gcode_move", "heaters", "extruder", "heater_bed", "temperature_sensor pi", "fan", "fan_generic filter",
-           "gcode_macro PARK", "gcode_macro _HIDDEN", "gcode_macro PAUSE", "gcode_macro CELEAU_CHECK"]
+           "gcode_macro PARK", "gcode_macro _HIDDEN", "gcode_macro PAUSE"]
 HEATERS = {"available_heaters": ["extruder", "heater_bed"], "available_sensors": ["extruder", "heater_bed", "temperature_sensor pi"]}
 SETTINGS = {"settings": {"extruder": {"max_temp": 280.0}, "gcode_macro park": {"description": "Parks"}, "gcode_macro pause": {"rename_existing": "BASE_PAUSE"}}}
 
@@ -19,7 +19,6 @@ SETTINGS = {"settings": {"extruder": {"max_temp": 280.0}, "gcode_macro park": {"
 class Moonraker:
     def __init__(self):
         self.scripts, self.calls, self.info, self.slow, self.state = [], [], "ready", 0, "standby"
-        self.check = None
         self.web = fake.Web(self.answer)
         self.port = self.web.port
 
@@ -56,7 +55,7 @@ class Moonraker:
             full = {"heaters": HEATERS, "configfile": SETTINGS, "print_stats": {"state": self.state, "filename": "a.gcode" if self.state != "standby" else ""}, "virtual_sdcard": {},
                     "extruder": {"temperature": 200.4, "target": 210.0}, "heater_bed": {"temperature": 60.0, "target": 60.0}, "temperature_sensor pi": {"temperature": 44.0},
                     "fan": {"speed": 0.5}, "fan_generic filter": {"speed": 0.0}, "toolhead": {"position": [1, 2, 3, 0], "homed_axes": "xyz"},
-                    "gcode_move": {"speed_factor": 1.0, "extrude_factor": 0.95, "homing_origin": [0, 0, 0.02, 0]}, "gcode_macro CELEAU_CHECK": self.check}
+                    "gcode_move": {"speed_factor": 1.0, "extrude_factor": 0.95, "homing_origin": [0, 0, 0.02, 0]}}
             return good({"status": {k: full[k] for k in data["objects"] if full.get(k) is not None}})
         return good("ok")
 
@@ -95,15 +94,6 @@ class Driver(unittest.TestCase):
         with self.assertRaises(net.PrinterError) as caught:     # nobody there is not the same as slow
             self.p.script("G28")
         self.assertNotIsInstance(caught.exception, net.Slow)
-
-    def test_camera_and_scale(self):
-        self.assertTrue(self.p.bed_seen(3))                     # no scale waits: the print goes on
-        self.assertIn(("POST", "/printer/print/resume"), self.m.calls)
-        self.m.calls.clear()
-        self.m.check = {"waiting": 1, "part": 3}
-        self.assertFalse(self.p.bed_seen(3))
-        self.assertEqual(self.m.scripts, ["SET_GCODE_VARIABLE MACRO=CELEAU_CHECK VARIABLE=camera VALUE=3"])
-        self.assertNotIn(("POST", "/printer/print/resume"), self.m.calls)
 
     def test_only_klipper_has_it(self):
         for kind in printers.KINDS:

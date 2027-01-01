@@ -42,12 +42,6 @@ def _draw(name: str, p: QPainter) -> None:
         path.cubicTo(QPointF(14.7, 11.7), QPointF(12, 11.7), QPointF(12, 14))
         p.drawPath(path)
         _dot(p, 12, 17, 1.2)
-    elif name == "scale":
-        _poly(p, (4, 5), (20, 5))
-        _poly(p, (12, 5), (12, 9))
-        p.drawRoundedRect(QRectF(4, 9, 16, 11), 2, 2)
-        p.drawArc(QRectF(8.5, 12, 7, 7), 0, 180 * 16)
-        _poly(p, (12, 15.5), (14, 13.2))
     elif name == "sliders":
         for x, y in ((6, 9), (12, 15), (18, 8)):
             _poly(p, (x, 4), (x, y - 2))

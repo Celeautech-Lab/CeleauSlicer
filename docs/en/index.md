@@ -80,7 +80,6 @@ Everything about CeleauSlicer: guides, one page for each function, and every set
 | [Stacked copies](stack.md) *(a plugin)* | Prints flat parts on top of each other, with one empty layer between them, to be pulled apart afterwards: a whole batch without ejection. |
 | [Real print times](true_times.md) | Compares each finished print with its estimate, then corrects the durations of this printer: preview, planning, expected end. |
 | [Weigh the parts](weigh_parts.md) *(a plugin)* | Compares the mass of printed parts with the predicted one: corrects the flow ratio, and shows a drift or a bad part in a series. |
-| [Scales](scales.md) *(a plugin)* | As many scales as you want on a Klipper printer: ejected parts, pellets, purge waste, spool or anything else, each with its description, its warning and error limits, its curve. |
 | [Wear of the bed](bed_wear.md) *(a plugin)* | Map of the places of the bed already used by your prints. |
 | [Objects one after the other](one_by_one.md) | Finishes each object of the plate before the next one: a failure only loses the object under way, and no strings between the parts. |
 | [Print log](print_log.md) *(a plugin)* | Keeps every print followed here: date, printer, file, result, duration, filament and cost. |

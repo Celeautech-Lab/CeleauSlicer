@@ -80,7 +80,6 @@ Tout sur CeleauSlicer : des guides, une page par fonction, et tous les réglages
 | [Copies empilées](stack.md) *(un plugin)* | Imprime des pièces plates les unes sur les autres, avec une couche vide entre elles, à séparer ensuite : tout un lot sans éjection. |
 | [Durées réelles](true_times.md) | Compare chaque impression finie à son estimation, puis corrige les durées de cette imprimante : aperçu, planning, fin prévue. |
 | [Peser les pièces](weigh_parts.md) *(un plugin)* | Compare la masse des pièces imprimées avec celle prévue : corrige le débit, et montre une dérive ou une pièce ratée dans une série. |
-| [Balances](scales.md) *(un plugin)* | Autant de balances que vous voulez sur une imprimante Klipper : pièces éjectées, granulés, chutes de purge, bobine ou autre, chacune avec sa description, ses limites d'avertissement et d'erreur, sa courbe. |
 | [Usure du plateau](bed_wear.md) *(un plugin)* | Carte des endroits du plateau déjà utilisés par vos impressions. |
 | [Objets l'un après l'autre](one_by_one.md) | Termine chaque objet du plateau avant le suivant : un raté ne perd que l'objet en cours, et pas de fils entre les pièces. |
 | [Journal d'impression](print_log.md) *(un plugin)* | Garde chaque impression suivie ici : date, imprimante, fichier, résultat, durée, filament et coût. |

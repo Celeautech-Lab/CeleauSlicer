@@ -18,7 +18,7 @@ No cloud and no account. The only connections are the ones that you open to your
 - **Prints in series:** order, quantities, cycles, ejection between the parts, a number on each piece, cost per piece, print again only the parts that failed. [Series](docs/en/series.md)
 - **Simple mode:** say what each part is for (decoration, prototype, strong part, part that fits…), and the settings follow, with the reason of each one. All the settings are one click away.
 - **Talks to your printer** on the local network: Klipper, Bambu Lab, Prusa, Creality, Elegoo, FlashForge, Duet, OctoPrint. [Printers](docs/en/connect.md)
-- **Plugins:** what only serves some people is off until they turn it on. 36 come with it (engineer mode, non-planar surfaces, print queue, spools, scales…), and you can [write yours](docs/en/plugins.md) in Python.
+- **Plugins:** what only serves some people is off until they turn it on. 35 come with it (engineer mode, non-planar surfaces, print queue, spools…), and you can [write yours](docs/en/plugins.md) in Python.
 - **Prepares a print from a chat** with Claude, ChatGPT, Gemini or another AI, if you allow it. [Print by talking to an AI](docs/en/assistant.md)
 
 | Simple mode | Preview |

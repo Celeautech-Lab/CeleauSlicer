@@ -22,7 +22,7 @@ _SAME = {
     "computer": "window models settings-levels profiles planning celeau-file options command-line simplify foreign_settings measure only_changed background",
     "windows": "install use-plugins plugins",
     "ai": "assistant",
-    "simulated": "connect spoolman print_queue true_times print_log skip_object after_print bed_mesh klipper_control scales",
+    "simulated": "connect spoolman print_queue true_times print_log skip_object after_print bed_mesh klipper_control",
     "camera": "bed_check",
     "parts": "weigh_parts shrinkage holes",
     "bars": "engineer experiments",
